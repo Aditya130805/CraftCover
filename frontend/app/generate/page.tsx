@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import jsPDF from "jspdf";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -56,6 +57,12 @@ const HomeIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
 const CopyIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
   <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+  </svg>
+);
+
+const DownloadIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
   </svg>
 );
 
@@ -575,6 +582,285 @@ export default function GeneratePage() {
     }
   };
 
+  const downloadPDF = () => {
+    if (!generatedCoverLetter) return;
+
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4'
+    });
+
+    // Set margins (top margin increased, others remain 15)
+    const topMargin = 20;
+    const margin = 15;
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const maxWidth = pageWidth - (margin * 2);
+    let yPosition = topMargin;
+
+    // Helper function to format phone number
+    const formatPhone = (phone: string): string => {
+      // Remove all non-digit characters
+      const digits = phone.replace(/\D/g, '');
+      if (digits.length === 10) {
+        return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+      }
+      return phone; // Return original if not 10 digits
+    };
+
+    // Helper function to extract username from URL
+    const extractUsername = (url: string, platform: 'linkedin' | 'github'): string => {
+      if (!url) return '';
+      // Remove protocol and www
+      let cleanUrl = url.replace(/^https?:\/\/(www\.)?/i, '');
+      // Extract username part
+      if (platform === 'linkedin') {
+        const match = cleanUrl.match(/linkedin\.com\/in\/([^\/\?]+)/i) || cleanUrl.match(/^([^\/\?]+)$/);
+        return match ? match[1] : cleanUrl;
+      } else {
+        const match = cleanUrl.match(/github\.com\/([^\/\?]+)/i) || cleanUrl.match(/^([^\/\?]+)$/);
+        return match ? match[1] : cleanUrl;
+      }
+    };
+
+    // Add user name as title (centered)
+    if (profile.full_name) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(22);
+      const nameWidth = doc.getTextWidth(profile.full_name);
+      doc.text(profile.full_name, (pageWidth - nameWidth) / 2, yPosition);
+      yPosition += 8;
+    }
+
+    // Add contact information in one line (centered, smaller font to fit)
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10); // Reduced font size to fit in one line
+    
+    // Build contact parts with phone number last
+    const contactParts: Array<{ text: string; url?: string }> = [];
+    
+    if (profile.email) {
+      contactParts.push({ text: profile.email, url: `mailto:${profile.email}` });
+    }
+    if (profile.linkedin_url) {
+      const username = extractUsername(profile.linkedin_url, 'linkedin');
+      const linkedinUrl = profile.linkedin_url.startsWith('http') ? profile.linkedin_url : `https://linkedin.com/in/${username}`;
+      contactParts.push({ text: `linkedin.com/in/${username}`, url: linkedinUrl });
+    }
+    if (profile.github_url) {
+      const username = extractUsername(profile.github_url, 'github');
+      const githubUrl = profile.github_url.startsWith('http') ? profile.github_url : `https://github.com/${username}`;
+      contactParts.push({ text: `github.com/${username}`, url: githubUrl });
+    }
+    if (profile.portfolio_url) {
+      // Clean portfolio URL
+      let portfolio = profile.portfolio_url.replace(/^https?:\/\/(www\.)?/i, '');
+      const portfolioUrl = profile.portfolio_url.startsWith('http') ? profile.portfolio_url : `https://${portfolio}`;
+      contactParts.push({ text: portfolio, url: portfolioUrl });
+    }
+    // Phone number last
+    if (profile.phone) {
+      contactParts.push({ text: formatPhone(profile.phone) });
+    }
+    
+    // Build contact line text for width calculation
+    const contactLineText = contactParts.map(p => p.text).join(' • ');
+    
+    if (contactLineText) {
+      const contactWidth = doc.getTextWidth(contactLineText);
+      const startX = (pageWidth - contactWidth) / 2;
+      let currentX = startX;
+      
+      // If contact line is still too long, try even smaller font
+      if (contactWidth > maxWidth) {
+        doc.setFontSize(9);
+        const contactWidth2 = doc.getTextWidth(contactLineText);
+        if (contactWidth2 > maxWidth) {
+          // Split into two lines if still too long
+          const midPoint = Math.floor(contactParts.length / 2);
+          const line1Parts = contactParts.slice(0, midPoint);
+          const line2Parts = contactParts.slice(midPoint);
+          const line1Text = line1Parts.map(p => p.text).join(' • ');
+          const line2Text = line2Parts.map(p => p.text).join(' • ');
+          const line1Width = doc.getTextWidth(line1Text);
+          const line2Width = doc.getTextWidth(line2Text);
+          const line1StartX = (pageWidth - line1Width) / 2;
+          let line1X = line1StartX;
+          
+          // Draw first line with links
+          line1Parts.forEach((part, idx) => {
+            const partWidth = doc.getTextWidth(part.text);
+            if (part.url) {
+              // Blue color for links
+              doc.setTextColor(0, 0, 255);
+              doc.text(part.text, line1X, yPosition);
+              // Add underline
+              doc.setDrawColor(0, 0, 255);
+              doc.line(line1X, yPosition + 1, line1X + partWidth, yPosition + 1);
+              // Add link
+              doc.link(line1X, yPosition - 4, partWidth, 5, { url: part.url });
+              // Reset color
+              doc.setTextColor(0, 0, 0);
+            } else {
+              doc.text(part.text, line1X, yPosition);
+            }
+            line1X += partWidth;
+            if (idx < line1Parts.length - 1) {
+              const separatorWidth = doc.getTextWidth(' • ');
+              doc.text(' • ', line1X, yPosition);
+              line1X += separatorWidth;
+            }
+          });
+          
+          yPosition += 5;
+          const line2StartX = (pageWidth - line2Width) / 2;
+          let line2X = line2StartX;
+          
+          // Draw second line with links
+          line2Parts.forEach((part, idx) => {
+            const partWidth = doc.getTextWidth(part.text);
+            if (part.url) {
+              // Blue color for links
+              doc.setTextColor(0, 0, 255);
+              doc.text(part.text, line2X, yPosition);
+              // Add underline
+              doc.setDrawColor(0, 0, 255);
+              doc.line(line2X, yPosition + 1, line2X + partWidth, yPosition + 1);
+              // Add link
+              doc.link(line2X, yPosition - 4, partWidth, 5, { url: part.url });
+              // Reset color
+              doc.setTextColor(0, 0, 0);
+            } else {
+              doc.text(part.text, line2X, yPosition);
+            }
+            line2X += partWidth;
+            if (idx < line2Parts.length - 1) {
+              const separatorWidth = doc.getTextWidth(' • ');
+              doc.text(' • ', line2X, yPosition);
+              line2X += separatorWidth;
+            }
+          });
+          yPosition += 4;
+        } else {
+          // Single line with smaller font
+          let currentX2 = (pageWidth - contactWidth2) / 2;
+          contactParts.forEach((part, idx) => {
+            const partWidth = doc.getTextWidth(part.text);
+            if (part.url) {
+              // Blue color for links
+              doc.setTextColor(0, 0, 255);
+              doc.text(part.text, currentX2, yPosition);
+              // Add underline
+              doc.setDrawColor(0, 0, 255);
+              doc.line(currentX2, yPosition + 1, currentX2 + partWidth, yPosition + 1);
+              // Add link
+              doc.link(currentX2, yPosition - 4, partWidth, 5, { url: part.url });
+              // Reset color
+              doc.setTextColor(0, 0, 0);
+            } else {
+              doc.text(part.text, currentX2, yPosition);
+            }
+            currentX2 += partWidth;
+            if (idx < contactParts.length - 1) {
+              const separatorWidth = doc.getTextWidth(' • ');
+              doc.text(' • ', currentX2, yPosition);
+              currentX2 += separatorWidth;
+            }
+          });
+          yPosition += 5;
+        }
+      } else {
+        // Single line with normal font - draw each part with links
+        contactParts.forEach((part, idx) => {
+          const partWidth = doc.getTextWidth(part.text);
+          if (part.url) {
+            // Blue color for links
+            doc.setTextColor(0, 0, 255);
+            doc.text(part.text, currentX, yPosition);
+            // Add underline
+            doc.setDrawColor(0, 0, 255);
+            doc.line(currentX, yPosition + 1, currentX + partWidth, yPosition + 1);
+            // Add link
+            doc.link(currentX, yPosition - 4, partWidth, 5, { url: part.url });
+            // Reset color
+            doc.setTextColor(0, 0, 0);
+          } else {
+            doc.text(part.text, currentX, yPosition);
+          }
+          currentX += partWidth;
+          if (idx < contactParts.length - 1) {
+            const separatorWidth = doc.getTextWidth(' • ');
+            doc.text(' • ', currentX, yPosition);
+            currentX += separatorWidth;
+          }
+        });
+        yPosition += 5;
+      }
+    }
+
+    // Add horizontal line after contact info
+    yPosition += 2;
+    doc.setDrawColor(200, 200, 200);
+    doc.line(margin, yPosition, pageWidth - margin, yPosition);
+    yPosition += 8;
+
+    // Add date (left-aligned)
+    const today = new Date();
+    const dateStr = today.toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+    doc.setFontSize(10);
+    doc.text(dateStr, margin, yPosition);
+    yPosition += 10;
+
+    // Set font for cover letter body
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    const lineHeight = 6;
+    const paragraphSpacing = 4;
+
+    // Process the cover letter text, preserving paragraph structure
+    const paragraphs = generatedCoverLetter.split(/\n\s*\n/).filter(p => p.trim());
+    
+    paragraphs.forEach((paragraph, index) => {
+      // Add spacing before paragraph (except first)
+      if (index > 0) {
+        yPosition += paragraphSpacing;
+      }
+
+      // Split paragraph into lines that fit the page width
+      const lines = doc.splitTextToSize(paragraph.trim(), maxWidth);
+
+      lines.forEach((line: string) => {
+        // Check if we need a new page
+        if (yPosition + lineHeight > pageHeight - margin) {
+          doc.addPage();
+          yPosition = topMargin;
+        }
+        
+        doc.text(line, margin, yPosition, {
+          maxWidth: maxWidth,
+          align: 'left'
+        });
+        
+        yPosition += lineHeight;
+      });
+    });
+
+    // Generate filename with user's name if available
+    const date = new Date().toISOString().split('T')[0];
+    const filename = profile.full_name 
+      ? `${profile.full_name.replace(/\s+/g, ' ')} Cover Letter.pdf`
+      : `cover-letter-${date}.pdf`;
+
+    // Save the PDF
+    doc.save(filename);
+    showMessage("PDF downloaded!");
+  };
+
   // Load initial data - only runs after authUser is set
   useEffect(() => {
     if (!authUser) return; // Wait for auth check to complete
@@ -1045,17 +1331,27 @@ export default function GeneratePage() {
                         Output
                       </h3>
                       {generatedCoverLetter && (
-                        <Button 
-                          variant="ghost" 
-                          onClick={() => {
-                            navigator.clipboard.writeText(generatedCoverLetter);
-                            showMessage("Copied!");
-                          }}
-                          className="!py-1 !px-2 !text-xs"
-                          icon={<CopyIcon className="w-3.5 h-3.5" />}
-                        >
-                          Copy
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Button 
+                            variant="ghost" 
+                            onClick={() => {
+                              navigator.clipboard.writeText(generatedCoverLetter);
+                              showMessage("Copied!");
+                            }}
+                            className="!py-1 !px-2 !text-xs"
+                            icon={<CopyIcon className="w-3.5 h-3.5" />}
+                          >
+                            Copy
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            onClick={downloadPDF}
+                            className="!py-1 !px-2 !text-xs"
+                            icon={<DownloadIcon className="w-3.5 h-3.5" />}
+                          >
+                            Download PDF
+                          </Button>
+                        </div>
                       )}
                     </div>
                     

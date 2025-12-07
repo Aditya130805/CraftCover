@@ -377,7 +377,7 @@ def generate_cover_letter(
     
     prompt = f"""
     
-    Write a cover letter for the job below. Write it similar to the ideal cover letter. Do not use em dashes. Use the flat apostrophe unicode, not the stylized one.
+    Write a cover letter for the job below. Write it similar to the ideal cover letter. Do not use em dashes. Use the flat apostrophe unicode, not the stylized one. Start directly with "Dear [Hiring Manager]" or "Dear Hiring Team" or "Dear ___" - do not include name, contact information, or date as these are added programmatically. Begin with the greeting and go straight into the body of the letter.
 
     PERSONAL INFO:
     Name: {profile.full_name}
@@ -395,8 +395,15 @@ def generate_cover_letter(
 
     JOB DESCRIPTION:
     {data.job_description}
+
+    EXTRA Notes FROM USER:
     {extra_notes_section}
-    Output only the cover letter, no extra commentary. Write it similar to the ideal cover letter!
+
+    Output only the cover letter, no extra commentary. 
+    
+    IMPORTANT: Write it similar to the ideal cover letter!
+
+    Match the tone, style, and flow! Of course, don't write anything too distant!
     
     """
 
@@ -405,7 +412,7 @@ def generate_cover_letter(
     
     try:
         response = client.chat.completions.create(
-            model="gpt-4o-mini",
+            model="gpt-5-mini",
             messages=[
                 {"role": "system", "content": ""},
                 {"role": "user", "content": prompt}
