@@ -379,6 +379,7 @@ export default function GeneratePage() {
   const [jobDescription, setJobDescription] = useState("");
   const [extraNotes, setExtraNotes] = useState("");
   const [generatedCoverLetter, setGeneratedCoverLetter] = useState("");
+  const [editableCoverLetter, setEditableCoverLetter] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -554,7 +555,8 @@ export default function GeneratePage() {
       return;
     }
     setIsLoading(true);
-    setGeneratedCoverLetter("");
+      setGeneratedCoverLetter("");
+      setEditableCoverLetter("");
     try {
       const res = await fetch(`${API_BASE}/generate-cover-letter`, {
         method: "POST",
@@ -574,6 +576,7 @@ export default function GeneratePage() {
       }
       const data = await res.json();
       setGeneratedCoverLetter(data.cover_letter);
+      setEditableCoverLetter(data.cover_letter); // Initialize editable version
       showMessage("Cover letter generated!");
     } catch (err) {
       showMessage(err instanceof Error ? err.message : "Error generating cover letter");
@@ -583,7 +586,8 @@ export default function GeneratePage() {
   };
 
   const downloadPDF = () => {
-    if (!generatedCoverLetter) return;
+    const textToUse = editableCoverLetter || generatedCoverLetter;
+    if (!textToUse) return;
 
     const doc = new jsPDF({
       orientation: 'portrait',
@@ -823,7 +827,7 @@ export default function GeneratePage() {
     const paragraphSpacing = 4;
 
     // Process the cover letter text, preserving paragraph structure
-    const paragraphs = generatedCoverLetter.split(/\n\s*\n/).filter(p => p.trim());
+    const paragraphs = textToUse.split(/\n\s*\n/).filter(p => p.trim());
     
     paragraphs.forEach((paragraph, index) => {
       // Add spacing before paragraph (except first)
@@ -1335,7 +1339,7 @@ export default function GeneratePage() {
                           <Button 
                             variant="ghost" 
                             onClick={() => {
-                              navigator.clipboard.writeText(generatedCoverLetter);
+                              navigator.clipboard.writeText(editableCoverLetter || generatedCoverLetter);
                               showMessage("Copied!");
                             }}
                             className="!py-1 !px-2 !text-xs"
@@ -1360,12 +1364,17 @@ export default function GeneratePage() {
                       style={{ background: 'var(--bg-secondary)' }}
                     >
                       {generatedCoverLetter ? (
-                        <div 
-                          className="whitespace-pre-wrap text-sm leading-relaxed"
-                          style={{ color: 'var(--text-primary)' }}
-                        >
-                          {generatedCoverLetter}
-                        </div>
+                        <textarea
+                          value={editableCoverLetter}
+                          onChange={(e) => setEditableCoverLetter(e.target.value)}
+                          className="w-full h-full min-h-[400px] text-sm leading-relaxed resize-none outline-none"
+                          style={{ 
+                            color: 'var(--text-primary)',
+                            background: 'transparent',
+                            fontFamily: 'inherit'
+                          }}
+                          placeholder="Your cover letter will appear here..."
+                        />
                       ) : (
                         <div className="h-full flex flex-col items-center justify-center text-center py-16">
                           <div 
