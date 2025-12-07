@@ -298,54 +298,75 @@ const FileUpload = ({
   label, 
   onChange, 
   accept = ".pdf",
-  status
+  status,
+  onRemove
 }: { 
   label: string; 
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; 
   accept?: string;
   status?: string;
+  onRemove?: () => void;
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div 
-      onClick={() => fileInputRef.current?.click()}
-      className="group relative flex flex-col items-center justify-center w-full h-24 rounded-lg transition-all cursor-pointer"
-      style={{
-        border: `2px dashed ${status ? 'var(--accent-primary)' : 'var(--border-color)'}`,
-        background: status ? 'var(--accent-soft)' : 'var(--bg-tertiary)',
-      }}
-    >
-      <input 
-        ref={fileInputRef} 
-        type="file" 
-        className="hidden" 
-        accept={accept} 
-        onChange={onChange} 
-      />
-      <div className="flex flex-col items-center gap-1.5 transition-all group-hover:scale-105">
-        {status ? (
-          <>
-            <div 
-              className="p-1.5 rounded-full"
-              style={{ background: 'var(--accent-primary)', color: 'white' }}
-            >
-              <CheckIcon className="w-3.5 h-3.5" />
-            </div>
-            <span className="text-xs font-medium" style={{ color: 'var(--accent-primary)' }}>{status}</span>
-          </>
-        ) : (
-          <>
-            <div 
-              className="p-2 rounded-full"
-              style={{ background: 'var(--bg-secondary)', color: 'var(--accent-primary)' }}
-            >
-              <UploadIcon className="w-4 h-4" />
-            </div>
-            <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{label}</span>
-          </>
-        )}
+    <div className="relative">
+      <div 
+        onClick={() => !status && fileInputRef.current?.click()}
+        className="group relative flex flex-col items-center justify-center w-full h-24 rounded-lg transition-all"
+        style={{
+          border: `2px dashed ${status ? 'var(--accent-primary)' : 'var(--border-color)'}`,
+          background: status ? 'var(--accent-soft)' : 'var(--bg-tertiary)',
+          cursor: status ? 'default' : 'pointer',
+        }}
+      >
+        <input 
+          ref={fileInputRef} 
+          type="file" 
+          className="hidden" 
+          accept={accept} 
+          onChange={onChange} 
+        />
+        <div className="flex flex-col items-center gap-1.5 transition-all group-hover:scale-105">
+          {status ? (
+            <>
+              <div 
+                className="p-1.5 rounded-full"
+                style={{ background: 'var(--accent-primary)', color: 'white' }}
+              >
+                <CheckIcon className="w-3.5 h-3.5" />
+              </div>
+              <span className="text-xs font-medium" style={{ color: 'var(--accent-primary)' }}>{status}</span>
+            </>
+          ) : (
+            <>
+              <div 
+                className="p-2 rounded-full"
+                style={{ background: 'var(--bg-secondary)', color: 'var(--accent-primary)' }}
+              >
+                <UploadIcon className="w-4 h-4" />
+              </div>
+              <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{label}</span>
+            </>
+          )}
+        </div>
       </div>
+      {status && onRemove && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove();
+          }}
+          className="absolute -top-2 -right-2 p-1 rounded-full transition-colors hover:bg-red-100"
+          style={{ 
+            background: 'var(--error-soft)',
+            color: 'var(--error)'
+          }}
+          title="Remove"
+        >
+          <XIcon className="w-3.5 h-3.5" />
+        </button>
+      )}
     </div>
   );
 };
@@ -546,6 +567,46 @@ export default function GeneratePage() {
     } finally {
       setSaving(false);
       e.target.value = "";
+    }
+  };
+
+  const handleRemoveResume = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_BASE}/resume/text`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ content: "" }),
+      });
+      if (res.status === 401) { handleUnauthorized(); return; }
+      if (!res.ok) throw new Error("Failed to remove");
+      setResume("");
+      showMessage("Resume removed successfully!");
+    } catch {
+      showMessage("Error removing resume");
+    }
+  };
+
+  const handleRemoveCoverLetter = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_BASE}/ideal-cover-letter/text`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ content: "" }),
+      });
+      if (res.status === 401) { handleUnauthorized(); return; }
+      if (!res.ok) throw new Error("Failed to remove");
+      setIdealCoverLetter("");
+      showMessage("Cover letter removed successfully!");
+    } catch {
+      showMessage("Error removing cover letter");
     }
   };
 
@@ -1212,20 +1273,36 @@ export default function GeneratePage() {
                         label="Upload Resume PDF" 
                         onChange={(e) => handleFileUpload(e, 'resume')} 
                         status={resume ? "Uploaded" : undefined}
+                        onRemove={handleRemoveResume}
                       />
                     ) : (
                       <div className="space-y-2">
-                        <textarea 
-                          value={resume} 
-                          onChange={(e) => setResume(e.target.value)} 
-                          placeholder="Paste your resume text..." 
-                          className="w-full h-28 p-3 text-sm rounded-lg resize-none outline-none"
-                          style={{
-                            background: 'var(--bg-tertiary)',
-                            border: '1px solid var(--border-color)',
-                            color: 'var(--text-primary)',
-                          }}
-                        />
+                        <div className="relative">
+                          <textarea 
+                            value={resume} 
+                            onChange={(e) => setResume(e.target.value)} 
+                            placeholder="Paste your resume text..." 
+                            className="w-full h-28 p-3 text-sm rounded-lg resize-none outline-none pr-10"
+                            style={{
+                              background: 'var(--bg-tertiary)',
+                              border: '1px solid var(--border-color)',
+                              color: 'var(--text-primary)',
+                            }}
+                          />
+                          {resume && (
+                            <button
+                              onClick={handleRemoveResume}
+                              className="absolute top-2 right-2 p-1.5 rounded-full transition-colors hover:bg-red-100"
+                              style={{ 
+                                background: 'var(--error-soft)',
+                                color: 'var(--error)'
+                              }}
+                              title="Remove resume"
+                            >
+                              <XIcon className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
                         <Button variant="secondary" onClick={saveResumeText} disabled={isSavingResume} className="w-full">Save</Button>
                       </div>
                     )}
@@ -1250,20 +1327,36 @@ export default function GeneratePage() {
                         label="Upload Example PDF" 
                         onChange={(e) => handleFileUpload(e, 'cover-letter')}
                         status={idealCoverLetter ? "Uploaded" : undefined}
+                        onRemove={handleRemoveCoverLetter}
                       />
                     ) : (
                       <div className="space-y-2">
-                        <textarea 
-                          value={idealCoverLetter} 
-                          onChange={(e) => setIdealCoverLetter(e.target.value)} 
-                          placeholder="Paste an example cover letter..." 
-                          className="w-full h-28 p-3 text-sm rounded-lg resize-none outline-none"
-                          style={{
-                            background: 'var(--bg-tertiary)',
-                            border: '1px solid var(--border-color)',
-                            color: 'var(--text-primary)',
-                          }}
-                        />
+                        <div className="relative">
+                          <textarea 
+                            value={idealCoverLetter} 
+                            onChange={(e) => setIdealCoverLetter(e.target.value)} 
+                            placeholder="Paste an example cover letter..." 
+                            className="w-full h-28 p-3 text-sm rounded-lg resize-none outline-none pr-10"
+                            style={{
+                              background: 'var(--bg-tertiary)',
+                              border: '1px solid var(--border-color)',
+                              color: 'var(--text-primary)',
+                            }}
+                          />
+                          {idealCoverLetter && (
+                            <button
+                              onClick={handleRemoveCoverLetter}
+                              className="absolute top-2 right-2 p-1.5 rounded-full transition-colors hover:bg-red-100"
+                              style={{ 
+                                background: 'var(--error-soft)',
+                                color: 'var(--error)'
+                              }}
+                              title="Remove cover letter"
+                            >
+                              <XIcon className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
                         <Button variant="secondary" onClick={saveIdealCoverLetterText} disabled={isSaving} className="w-full">Save</Button>
                       </div>
                     )}

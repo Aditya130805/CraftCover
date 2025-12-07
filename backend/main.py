@@ -396,10 +396,8 @@ def generate_cover_letter(
     JOB DESCRIPTION:
     {data.job_description}
 
-    EXTRA Notes FROM USER:
+    Extra Notes (make sure to follow them! no matter what!):
     {extra_notes_section}
-
-    Output only the cover letter, no extra commentary. 
     
     IMPORTANT: Write it similar to the ideal cover letter!
 
