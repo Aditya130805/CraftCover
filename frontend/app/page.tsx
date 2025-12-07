@@ -201,7 +201,7 @@ export default function LandingPage() {
           >
             <div className="flex items-center gap-2">
               <div className="flex -space-x-2">
-                {["#22c55e", "#16a34a", "#15803d", "#166534"].map((color, i) => (
+                {["#60a5fa", "#3b82f6", "#2563eb", "#1d4ed8"].map((color, i) => (
                   <div
                     key={i}
                     className="w-8 h-8 rounded-full border-2 flex items-center justify-center text-[10px] font-semibold text-white"

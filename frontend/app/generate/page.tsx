@@ -305,8 +305,8 @@ const FileUpload = ({
       onClick={() => fileInputRef.current?.click()}
       className="group relative flex flex-col items-center justify-center w-full h-24 rounded-lg transition-all cursor-pointer"
       style={{
-        border: `2px dashed ${status ? 'var(--success)' : 'var(--border-color)'}`,
-        background: status ? 'var(--success-soft)' : 'var(--bg-tertiary)',
+        border: `2px dashed ${status ? 'var(--accent-primary)' : 'var(--border-color)'}`,
+        background: status ? 'var(--accent-soft)' : 'var(--bg-tertiary)',
       }}
     >
       <input 
@@ -321,11 +321,11 @@ const FileUpload = ({
           <>
             <div 
               className="p-1.5 rounded-full"
-              style={{ background: 'var(--success)', color: 'white' }}
+              style={{ background: 'var(--accent-primary)', color: 'white' }}
             >
               <CheckIcon className="w-3.5 h-3.5" />
             </div>
-            <span className="text-xs font-medium" style={{ color: 'var(--success)' }}>{status}</span>
+            <span className="text-xs font-medium" style={{ color: 'var(--accent-primary)' }}>{status}</span>
           </>
         ) : (
           <>
@@ -652,7 +652,7 @@ export default function GeneratePage() {
             className="glass px-4 py-2 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2"
             style={{ color: 'var(--text-primary)' }}
           >
-            <CheckIcon className="w-4 h-4" style={{ color: 'var(--success)' }} />
+            <CheckIcon className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
             {message}
           </div>
         </div>

@@ -225,8 +225,8 @@ export default function LoginPage() {
         style={{ background: "linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f1419 100%)" }}
       >
         {/* Animated gradient orbs */}
-        <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-emerald-500/15 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[-10%] left-[-5%] w-[450px] h-[450px] bg-emerald-400/10 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: "1s" }} />
+        <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] rounded-full blur-[120px] animate-pulse" style={{ background: "rgba(37, 99, 235, 0.15)" }} />
+        <div className="absolute bottom-[-10%] left-[-5%] w-[450px] h-[450px] rounded-full blur-[100px] animate-pulse" style={{ background: "rgba(59, 130, 246, 0.1)", animationDelay: "1s" }} />
         
         {/* Subtle grid pattern */}
         <div className="absolute inset-0 opacity-[0.03]" style={{
