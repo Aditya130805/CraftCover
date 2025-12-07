@@ -152,12 +152,10 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif leading-[1.1] tracking-tight mb-4 md:mb-6"
-            style={{ color: "var(--text-primary)" }}
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold leading-[1.1] tracking-tight mb-4 md:mb-6"
+            style={{ color: "var(--text-primary)", fontWeight: 600 }}
           >
-            Cover letters that
-            <br />
-            <span className="italic" style={{ color: "var(--accent-primary)" }}>actually</span> get read
+            Cover letters that <span className="italic" style={{ color: "var(--accent-primary)" }}>actually</span> get read
           </motion.h1>
 
           {/* Subtitle */}

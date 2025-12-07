@@ -221,12 +221,18 @@ export default function LoginPage() {
       </div>
 
       {/* Right Side - Visual */}
-      <div className="hidden lg:flex relative bg-zinc-950 items-center justify-center p-16 overflow-hidden">
-        {/* Starry Background */}
-        <div className="absolute inset-0 starry-bg opacity-60" />
+      <div className="hidden lg:flex relative items-center justify-center p-16 overflow-hidden"
+        style={{ background: "linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f1419 100%)" }}
+      >
+        {/* Animated gradient orbs */}
+        <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-emerald-500/15 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-[-10%] left-[-5%] w-[450px] h-[450px] bg-emerald-400/10 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: "1s" }} />
         
-        {/* Gradient orb */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-emerald-500/20 rounded-full blur-[100px]" />
+        {/* Subtle grid pattern */}
+        <div className="absolute inset-0 opacity-[0.03]" style={{
+          backgroundImage: "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
+          backgroundSize: "50px 50px"
+        }} />
 
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
@@ -234,30 +240,35 @@ export default function LoginPage() {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="relative z-10 text-center max-w-md"
         >
-          <h2 className="text-4xl lg:text-5xl font-serif text-white mb-4 leading-tight">
+          <h2 className="text-5xl lg:text-6xl font-semibold text-white mb-5 leading-tight">
             Your career,
             <br />
-            <span className="italic text-emerald-400">beautifully</span> written.
+            <span className="italic" style={{ color: "var(--accent-primary)" }}>beautifully</span> written.
           </h2>
-          <p className="text-zinc-400 mb-10">
+          <p className="text-base text-zinc-400 mb-10 leading-relaxed">
             AI-powered cover letters that get you noticed.
           </p>
 
           {/* Stats */}
-          <div className="inline-flex items-center gap-6 px-6 py-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm">
+          <div className="inline-flex items-center gap-6 px-7 py-5 rounded-2xl border backdrop-blur-sm"
+            style={{ 
+              borderColor: "rgba(255, 255, 255, 0.1)",
+              background: "rgba(255, 255, 255, 0.05)"
+            }}
+          >
             <div className="text-center">
-              <div className="text-xl font-semibold text-white">10k+</div>
-              <div className="text-xs text-zinc-500">Users</div>
+              <div className="text-2xl font-semibold text-white">10k+</div>
+              <div className="text-sm text-zinc-500">Users</div>
             </div>
-            <div className="w-px h-8 bg-white/10" />
+            <div className="w-px h-10" style={{ background: "rgba(255, 255, 255, 0.1)" }} />
             <div className="text-center">
-              <div className="text-xl font-semibold text-white">100%</div>
-              <div className="text-xs text-zinc-500">Success</div>
+              <div className="text-2xl font-semibold text-white">100%</div>
+              <div className="text-sm text-zinc-500">Success</div>
             </div>
-            <div className="w-px h-8 bg-white/10" />
+            <div className="w-px h-10" style={{ background: "rgba(255, 255, 255, 0.1)" }} />
             <div className="text-center">
-              <div className="text-xl font-semibold text-white">30s</div>
-              <div className="text-xs text-zinc-500">Avg time</div>
+              <div className="text-2xl font-semibold text-white">30s</div>
+              <div className="text-sm text-zinc-500">Avg time</div>
             </div>
           </div>
         </motion.div>

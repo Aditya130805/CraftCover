@@ -41,6 +41,7 @@ async def startup_event():
     print(f"📊 Database URL configured: {'Yes' if os.getenv('DATABASE_URL') else 'No'}")
     print(f"🔑 OpenAI API Key configured: {'Yes' if os.getenv('OPENAI_API_KEY') else 'No'}")
     print(f"🌐 CORS origins: {allowed_origins}")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,

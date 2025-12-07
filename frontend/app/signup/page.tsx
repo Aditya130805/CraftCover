@@ -263,12 +263,18 @@ export default function SignupPage() {
       </div>
 
       {/* Right Side - Visual */}
-      <div className="hidden lg:flex relative bg-zinc-950 items-center justify-center p-16 overflow-hidden">
-        {/* Starry Background */}
-        <div className="absolute inset-0 starry-bg opacity-60" />
+      <div className="hidden lg:flex relative items-center justify-center p-16 overflow-hidden"
+        style={{ background: "linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f1419 100%)" }}
+      >
+        {/* Animated gradient orbs */}
+        <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-emerald-500/15 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-[-10%] left-[-5%] w-[450px] h-[450px] bg-emerald-400/10 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: "1s" }} />
         
-        {/* Gradient orb */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-emerald-500/20 rounded-full blur-[100px]" />
+        {/* Subtle grid pattern */}
+        <div className="absolute inset-0 opacity-[0.03]" style={{
+          backgroundImage: "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
+          backgroundSize: "50px 50px"
+        }} />
 
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
@@ -276,17 +282,17 @@ export default function SignupPage() {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="relative z-10 max-w-sm"
         >
-          <h2 className="text-4xl lg:text-5xl font-serif text-white mb-4 leading-tight">
+          <h2 className="text-5xl lg:text-6xl font-semibold text-white mb-5 leading-tight">
             Land your
             <br />
-            <span className="italic text-emerald-400">dream</span> job.
+            <span className="italic" style={{ color: "var(--accent-primary)" }}>dream</span> job.
           </h2>
-          <p className="text-zinc-400 mb-10">
+          <p className="text-base text-zinc-400 mb-10 leading-relaxed">
             Join thousands who&apos;ve transformed their job applications.
           </p>
 
           {/* Features */}
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {features.map((feature, i) => (
               <motion.div
                 key={feature}
@@ -295,10 +301,10 @@ export default function SignupPage() {
                 transition={{ duration: 0.4, delay: 0.4 + i * 0.1 }}
                 className="flex items-center gap-3"
               >
-                <div className="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                  <CheckIcon className="w-3 h-3 text-emerald-400" />
+                <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{ background: "rgba(74, 222, 128, 0.15)" }}>
+                  <CheckIcon className="w-3.5 h-3.5" style={{ color: "var(--accent-primary)" }} />
                 </div>
-                <span className="text-sm text-zinc-300">{feature}</span>
+                <span className="text-base text-zinc-300">{feature}</span>
               </motion.div>
             ))}
           </div>
