@@ -72,30 +72,30 @@ export default function LandingPage() {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.1 }}
-        className="relative z-10 px-6 py-5"
+        className="relative z-10 px-4 md:px-6 py-4 md:py-5"
       >
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2 md:gap-2.5">
             <div
               className="p-1.5 rounded-lg"
               style={{ background: "var(--accent-primary)" }}
             >
               <SparklesIcon className="w-4 h-4 text-white" />
             </div>
-            <span className="font-semibold text-lg" style={{ color: "var(--text-primary)" }}>
+            <span className="font-semibold text-base md:text-lg" style={{ color: "var(--text-primary)" }}>
               CoverCraft
             </span>
           </Link>
 
           {/* Right side */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 md:gap-2">
 {/* Theme toggle hidden */}
             
             {isLoggedIn ? (
               <Link
                 href="/generate"
-                className="px-4 py-2 text-sm font-medium rounded-full transition-all hover:opacity-90"
+                className="px-3 md:px-4 py-2 text-xs md:text-sm font-medium rounded-full transition-all hover:opacity-90"
                 style={{
                   background: "var(--text-primary)",
                   color: "var(--bg-primary)",
@@ -107,7 +107,7 @@ export default function LandingPage() {
               <>
                 <Link
                   href="/login"
-                  className="px-4 py-2 text-sm font-medium transition-colors"
+                  className="px-3 md:px-4 py-2 text-xs md:text-sm font-medium transition-colors"
                   style={{ color: "var(--text-secondary)" }}
                 >
                   Log in
@@ -115,7 +115,7 @@ export default function LandingPage() {
                 
                 <Link
                   href="/signup"
-                  className="px-4 py-2 text-sm font-medium rounded-full transition-all hover:opacity-90"
+                  className="px-3 md:px-4 py-2 text-xs md:text-sm font-medium rounded-full transition-all hover:opacity-90"
                   style={{
                     background: "var(--text-primary)",
                     color: "var(--bg-primary)",
@@ -152,7 +152,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="text-5xl sm:text-6xl lg:text-7xl font-serif leading-[1.1] tracking-tight mb-6"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif leading-[1.1] tracking-tight mb-4 md:mb-6"
             style={{ color: "var(--text-primary)" }}
           >
             Cover letters that
@@ -165,7 +165,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="text-lg sm:text-xl mb-10 max-w-xl mx-auto"
+            className="text-base sm:text-lg md:text-xl mb-8 md:mb-10 max-w-xl mx-auto px-4"
             style={{ color: "var(--text-secondary)" }}
           >
             Stop spending hours writing. Generate tailored, professional cover letters in seconds with AI.
@@ -199,7 +199,7 @@ export default function LandingPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.7 }}
-            className="mt-16 flex items-center justify-center gap-8"
+            className="mt-12 md:mt-16 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8"
           >
             <div className="flex items-center gap-2">
               <div className="flex -space-x-2">
@@ -233,12 +233,12 @@ export default function LandingPage() {
       </main>
 
       {/* Minimal footer line */}
-      <footer className="relative z-10 px-6 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-center gap-3">
+      <footer className="relative z-10 px-4 md:px-6 py-4">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3">
           <p className="text-xs" style={{ color: "var(--text-muted)" }}>
             © 2025 CoverCraft
           </p>
-          <span style={{ color: "var(--border-color)" }}>·</span>
+          <span className="hidden sm:inline" style={{ color: "var(--border-color)" }}>·</span>
           <a 
             href="https://www.linkedin.com/in/aditya130805" 
             target="_blank" 

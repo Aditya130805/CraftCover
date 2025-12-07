@@ -130,7 +130,7 @@ export default function SignupPage() {
     <div className="min-h-screen grid lg:grid-cols-2">
       {/* Left Side - Form */}
       <div
-        className="relative flex items-center justify-center p-8 lg:p-16"
+        className="relative flex items-center justify-center p-6 md:p-8 lg:p-16 min-h-screen"
         style={{ background: "var(--bg-primary)" }}
       >
 {/* Theme toggle hidden */}
@@ -138,7 +138,7 @@ export default function SignupPage() {
         {/* Back Button */}
         <Link
           href="/"
-          className="absolute top-6 left-6 inline-flex items-center gap-2 text-sm transition-colors hover:opacity-70"
+          className="absolute top-4 md:top-6 left-4 md:left-6 inline-flex items-center gap-2 text-sm transition-colors hover:opacity-70"
           style={{ color: "var(--text-muted)" }}
         >
           <ArrowLeftIcon className="w-4 h-4" />
@@ -152,7 +152,7 @@ export default function SignupPage() {
           className="w-full max-w-sm"
         >
           {/* Logo */}
-          <Link href="/" className="inline-flex items-center gap-2 mb-12">
+          <Link href="/" className="inline-flex items-center gap-2 mb-8 md:mb-12">
             <div className="p-1.5 rounded-lg" style={{ background: "var(--accent-primary)" }}>
               <SparklesIcon className="w-4 h-4 text-white" />
             </div>
@@ -160,8 +160,8 @@ export default function SignupPage() {
           </Link>
 
           {/* Title */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-serif mb-2" style={{ color: "var(--text-primary)" }}>
+          <div className="mb-6 md:mb-8">
+            <h1 className="text-2xl md:text-3xl font-serif mb-2" style={{ color: "var(--text-primary)" }}>
               Create account
             </h1>
             <p className="text-sm" style={{ color: "var(--text-muted)" }}>

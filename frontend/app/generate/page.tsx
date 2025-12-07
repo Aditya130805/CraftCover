@@ -102,6 +102,18 @@ const LoadingSpinner = ({ className = "w-5 h-5" }: { className?: string }) => (
   </svg>
 );
 
+const MenuIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+  </svg>
+);
+
+const XIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+  </svg>
+);
+
 // Helper to get auth headers
 const getAuthHeaders = (): Record<string, string> => {
   const token = localStorage.getItem("token");
@@ -370,6 +382,7 @@ export default function GeneratePage() {
   const [resume, setResume] = useState("");
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profile, setProfile] = useState<UserProfile>({
     full_name: "",
     email: "",
@@ -645,9 +658,19 @@ export default function GeneratePage() {
         </div>
       )}
 
+      {/* Mobile Menu Overlay */}
+      {mobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
       {/* Sidebar Navigation */}
       <aside 
-        className="w-60 flex flex-col shrink-0 fixed left-0 top-0 bottom-0"
+        className={`w-60 flex flex-col shrink-0 fixed left-0 top-0 bottom-0 z-50 transition-transform duration-300 md:translate-x-0 ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
         style={{ 
           background: 'var(--bg-secondary)',
           borderRight: '1px solid var(--border-color)'
@@ -664,6 +687,13 @@ export default function GeneratePage() {
               </div>
               <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>CoverCraft</span>
             </Link>
+            <button
+              onClick={() => setMobileMenuOpen(false)}
+              className="md:hidden p-1.5 rounded-lg hover:bg-[var(--bg-tertiary)] transition-colors"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              <XIcon className="w-5 h-5" />
+            </button>
 {/* Theme toggle hidden */}
           </div>
 
@@ -672,13 +702,19 @@ export default function GeneratePage() {
               icon={<HomeIcon className="w-4 h-4" />} 
               label="Generate" 
               active={activeTab === "create"} 
-              onClick={() => setActiveTab("create")} 
+              onClick={() => {
+                setActiveTab("create");
+                setMobileMenuOpen(false);
+              }} 
             />
             <NavLink 
               icon={<UserIcon className="w-4 h-4" />} 
               label="My Profile" 
               active={activeTab === "profile"} 
-              onClick={() => setActiveTab("profile")} 
+              onClick={() => {
+                setActiveTab("profile");
+                setMobileMenuOpen(false);
+              }} 
             />
           </nav>
         </div>
@@ -737,9 +773,35 @@ export default function GeneratePage() {
         </div>
       </aside>
 
+      {/* Mobile Header */}
+      <header className="md:hidden fixed top-0 left-0 right-0 z-30 px-4 py-3 flex items-center justify-between"
+        style={{ 
+          background: 'var(--bg-secondary)',
+          borderBottom: '1px solid var(--border-color)'
+        }}
+      >
+        <button
+          onClick={() => setMobileMenuOpen(true)}
+          className="p-2 rounded-lg hover:bg-[var(--bg-tertiary)] transition-colors"
+          style={{ color: 'var(--text-primary)' }}
+        >
+          <MenuIcon className="w-5 h-5" />
+        </button>
+        <Link href="/" className="flex items-center gap-2">
+          <div 
+            className="p-1.5 rounded-lg"
+            style={{ background: 'var(--accent-primary)' }}
+          >
+            <SparklesIcon className="w-4 h-4 text-white" />
+          </div>
+          <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>CoverCraft</span>
+        </Link>
+        <div className="w-9" /> {/* Spacer for centering */}
+      </header>
+
       {/* Main Content */}
-      <main className="flex-1 ml-60 overflow-y-auto min-h-screen">
-        <div className="max-w-6xl mx-auto px-8 py-8">
+      <main className="flex-1 md:ml-60 overflow-y-auto min-h-screen pt-16 md:pt-0">
+        <div className="max-w-6xl mx-auto px-4 md:px-8 py-6 md:py-8">
           
           {activeTab === "profile" && (
             <motion.div 
@@ -749,27 +811,27 @@ export default function GeneratePage() {
             >
               {/* Profile Header */}
               <div 
-                className="rounded-xl p-6 flex items-center gap-6"
+                className="rounded-xl p-4 md:p-6 flex items-center gap-4 md:gap-6"
                 style={{ 
                   background: 'var(--bg-secondary)',
                   border: '1px solid var(--border-color)'
                 }}
               >
                 <div 
-                  className="w-20 h-20 rounded-full flex items-center justify-center text-3xl font-semibold text-white shrink-0"
+                  className="w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center text-2xl md:text-3xl font-semibold text-white shrink-0"
                   style={{ background: 'var(--accent-primary)' }}
                 >
                   {profile.full_name ? profile.full_name.charAt(0).toUpperCase() : 'U'}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h1 className="text-2xl font-semibold mb-1 truncate" style={{ color: 'var(--text-primary)' }}>
+                  <h1 className="text-xl md:text-2xl font-semibold mb-1 truncate" style={{ color: 'var(--text-primary)' }}>
                     {profile.full_name || 'Your Profile'}
                   </h1>
                   <p className="text-sm truncate" style={{ color: 'var(--text-muted)' }}>
                     {profile.email || 'Add your information below'}
                   </p>
                   {/* Profile Completion */}
-                  <div className="flex items-center gap-3 mt-3">
+                  <div className="flex items-center gap-2 md:gap-3 mt-3">
                     <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-tertiary)' }}>
                       <div 
                         className="h-full rounded-full transition-all duration-500"
@@ -779,7 +841,7 @@ export default function GeneratePage() {
                         }}
                       />
                     </div>
-                    <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                    <span className="text-xs font-medium whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
                       {[profile.full_name, profile.email, profile.phone, profile.linkedin_url, profile.github_url, profile.portfolio_url].filter(Boolean).length}/6 fields
                     </span>
                   </div>
@@ -809,16 +871,16 @@ export default function GeneratePage() {
 
               {/* Save Button */}
               <div 
-                className="flex items-center justify-between p-4 rounded-xl"
+                className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-0 p-4 rounded-xl"
                 style={{ 
                   background: 'var(--bg-secondary)',
                   border: '1px solid var(--border-color)'
                 }}
               >
-                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-sm flex-1" style={{ color: 'var(--text-muted)' }}>
                   This info will be included in your generated cover letters.
                 </p>
-                <Button onClick={saveProfile} disabled={isSavingProfile}>
+                <Button onClick={saveProfile} disabled={isSavingProfile} className="w-full md:w-auto">
                   {isSavingProfile ? <LoadingSpinner className="w-4 h-4" /> : "Save Changes"}
                 </Button>
               </div>
@@ -833,7 +895,7 @@ export default function GeneratePage() {
             >
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h1 className="text-2xl font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Generate Cover Letter</h1>
+                  <h1 className="text-xl md:text-2xl font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Generate Cover Letter</h1>
                   <p className="text-sm" style={{ color: 'var(--text-muted)' }}>AI-powered, tailored to the job.</p>
                 </div>
               </div>
@@ -963,9 +1025,9 @@ export default function GeneratePage() {
                 </div>
 
                 {/* Right Column - Output */}
-                <div className="lg:col-span-7 flex flex-col">
+                <div className="lg:col-span-7 flex flex-col mt-6 lg:mt-0">
                   <div 
-                    className="rounded-xl flex flex-col overflow-hidden flex-1 min-h-[500px]"
+                    className="rounded-xl flex flex-col overflow-hidden flex-1 min-h-[400px] md:min-h-[500px]"
                     style={{
                       background: 'var(--bg-secondary)',
                       border: '1px solid var(--border-color)',
