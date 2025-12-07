@@ -350,11 +350,8 @@ def generate_cover_letter(
     resume = db.query(Resume).filter(Resume.user_id == current_user.id).first()
     ideal_letter = db.query(IdealCoverLetter).filter(IdealCoverLetter.user_id == current_user.id).first()
     
-    if not ideal_letter or not ideal_letter.content:
-        raise HTTPException(
-            status_code=400, 
-            detail="No ideal cover letter saved. Please upload or enter one first."
-        )
+    # Ideal cover letter is optional but recommended
+    has_ideal_letter = ideal_letter and ideal_letter.content and ideal_letter.content.strip()
     
     if not profile or not profile.full_name:
         raise HTTPException(
@@ -375,10 +372,22 @@ def generate_cover_letter(
     
     resume_content = resume.content if resume else ""
     
+    # Build ideal cover letter section if available
+    ideal_letter_section = ""
+    if has_ideal_letter:
+        ideal_letter_section = f"""
+    IDEAL COVER LETTER (IMPORTANT: write it similar to this):
+    {ideal_letter.content}
+    """
+    
+    # Adjust prompt based on whether ideal cover letter is provided
+    if has_ideal_letter:
+        style_instruction = """Write it similar to the ideal cover letter. Match the tone, style, and flow! Of course, don't write anything too distant!"""
+    else:
+        style_instruction = """Be creative and experimental! Try different approaches, tones, and writing styles. Generate a unique and compelling cover letter that stands out. Vary your approach - you can be more conversational, more formal, more storytelling-focused, or more direct. Experiment with different opening hooks and closing statements. Remember though that this is still a cover letter."""
+    
     prompt = f"""
     
-    Write a cover letter for the job below. Write it similar to the ideal cover letter. Do not use em dashes. Use the flat apostrophe unicode, not the stylized one. Start directly with "Dear [Hiring Manager]" or "Dear Hiring Team" or "Dear ___" - do not include name, contact information, or date as these are added programmatically. Begin with the greeting and go straight into the body of the letter.
-
     PERSONAL INFO:
     Name: {profile.full_name}
     Email: {profile.email}
@@ -389,20 +398,19 @@ def generate_cover_letter(
 
     RESUME:
     {resume_content}
-
-    IDEAL COVER LETTER (write it similar to this):
-    {ideal_letter.content}
-
+    
+    {ideal_letter_section}
+    
     JOB DESCRIPTION:
     {data.job_description}
 
     Extra Notes (make sure to follow them! no matter what!):
     {extra_notes_section}
     
-    IMPORTANT: Write it similar to the ideal cover letter!
+    """
 
-    Match the tone, style, and flow! Of course, don't write anything too distant!
-    
+    system_prompt = f"""
+        Write a cover letter for the job that will be given below. {style_instruction} Do not use em dashes. Use the flat apostrophe unicode, not the stylized one. Start directly with "Dear [Hiring Manager]" or "Dear Hiring Team" or "Dear ___" - do not include name, contact information, or date as these are added programmatically. Begin with the greeting and go straight into the body of the letter.
     """
 
     if not client:
@@ -412,7 +420,7 @@ def generate_cover_letter(
         response = client.chat.completions.create(
             model="gpt-5-mini",
             messages=[
-                {"role": "system", "content": ""},
+                {"role": "system", "content": system_prompt},
                 {"role": "user", "content": prompt}
             ],
             temperature=1

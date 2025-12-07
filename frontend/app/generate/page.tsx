@@ -1309,7 +1309,7 @@ export default function GeneratePage() {
                   </Card>
 
                   <Card 
-                    title="Example Cover Letter" 
+                    title="Example Cover Letter (Recommended)" 
                     icon={<SparklesIcon className="w-4 h-4" />}
                     action={
                       <ModeToggle
@@ -1322,6 +1322,11 @@ export default function GeneratePage() {
                       />
                     }
                   >
+                    {!idealCoverLetter && (
+                      <p className="text-xs mb-3" style={{ color: 'var(--text-muted)' }}>
+                        💡 Without an example, we'll generate experimental, varied cover letters each time until you find the one that clicks!
+                      </p>
+                    )}
                     {inputMode === 'pdf' ? (
                       <FileUpload 
                         label="Upload Example PDF" 
