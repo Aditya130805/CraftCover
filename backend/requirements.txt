@@ -9,3 +9,4 @@ sqlalchemy==2.0.44
 psycopg2-binary==2.9.11
 passlib==1.7.4
 python-jose==3.5.0
+email-validator==2.3.0
