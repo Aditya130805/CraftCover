@@ -1,0 +1,1034 @@
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+
+const API_BASE = "http://localhost:8000";
+
+interface UserProfile {
+  full_name: string;
+  email: string;
+  phone: string;
+  linkedin_url: string;
+  github_url: string;
+  portfolio_url: string;
+}
+
+interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+}
+
+// Icons
+const UserIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+  </svg>
+);
+
+const DocumentIcon = ({ className = "w-5 h-5", style }: { className?: string; style?: React.CSSProperties }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" style={style}>
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+  </svg>
+);
+
+const SparklesIcon = ({ className = "w-5 h-5", style }: { className?: string; style?: React.CSSProperties }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" style={style}>
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+  </svg>
+);
+
+const UploadIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+  </svg>
+);
+
+const HomeIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+  </svg>
+);
+
+const CopyIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+  </svg>
+);
+
+const CheckIcon = ({ className = "w-5 h-5", style }: { className?: string; style?: React.CSSProperties }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" style={style}>
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+  </svg>
+);
+
+const SunIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+  </svg>
+);
+
+const MoonIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg className={className} fill="currentColor" viewBox="0 0 24 24">
+    <path d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+  </svg>
+);
+
+const NotesIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+  </svg>
+);
+
+const LogoutIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+  </svg>
+);
+
+const ChevronUpIcon = ({ className = "w-4 h-4", style }: { className?: string; style?: React.CSSProperties }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" style={style}>
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+  </svg>
+);
+
+const LoadingSpinner = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg className={`animate-spin ${className}`} viewBox="0 0 24 24">
+    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+  </svg>
+);
+
+// Helper to get auth headers
+const getAuthHeaders = (): Record<string, string> => {
+  const token = localStorage.getItem("token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+// Theme Toggle Component
+const ThemeToggle = ({ theme, setTheme }: { theme: string; setTheme: (theme: string) => void }) => (
+  <button
+    onClick={() => {
+      const newTheme = theme === 'dark' ? 'light' : 'dark';
+      setTheme(newTheme);
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    }}
+    className="relative flex items-center justify-center w-9 h-9 rounded-lg transition-all"
+    style={{
+      background: 'var(--bg-tertiary)',
+      color: 'var(--text-secondary)'
+    }}
+    aria-label="Toggle theme"
+  >
+    <div className="relative w-4 h-4">
+      <SunIcon className={`w-4 h-4 absolute inset-0 transition-all duration-300 ${theme === 'dark' ? 'opacity-0 rotate-90 scale-0' : 'opacity-100 rotate-0 scale-100'}`} />
+      <MoonIcon className={`w-4 h-4 absolute inset-0 transition-all duration-300 ${theme === 'dark' ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-0'}`} />
+    </div>
+  </button>
+);
+
+// UI Components
+const NavLink = ({ icon, label, active, onClick }: { icon: React.ReactNode; label: string; active?: boolean; onClick: () => void }) => (
+  <button
+    onClick={onClick}
+    className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all"
+    style={{
+      background: active ? 'var(--accent-soft)' : 'transparent',
+      color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
+    }}
+  >
+    {icon}
+    {label}
+  </button>
+);
+
+const Card = ({ children, className = "", title, action, icon }: { children: React.ReactNode; className?: string; title?: string; action?: React.ReactNode; icon?: React.ReactNode }) => (
+  <div 
+    className={`rounded-xl overflow-hidden ${className}`}
+    style={{
+      background: 'var(--bg-secondary)',
+      border: '1px solid var(--border-color)',
+    }}
+  >
+    {title && (
+      <div 
+        className="px-4 py-3 flex justify-between items-center"
+        style={{
+          borderBottom: '1px solid var(--border-subtle)',
+          background: 'var(--bg-tertiary)',
+        }}
+      >
+        <h3 className="font-medium text-sm flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+          {icon && <span style={{ color: 'var(--accent-primary)' }}>{icon}</span>}
+          {title}
+        </h3>
+        {action}
+      </div>
+    )}
+    <div className="p-4">{children}</div>
+  </div>
+);
+
+const Button = ({ 
+  children, 
+  onClick, 
+  disabled, 
+  variant = "primary", 
+  className = "",
+  icon
+}: { 
+  children: React.ReactNode; 
+  onClick?: () => void; 
+  disabled?: boolean; 
+  variant?: "primary" | "secondary" | "ghost"; 
+  className?: string;
+  icon?: React.ReactNode;
+}) => {
+  const baseStyles = "inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed";
+  
+  const getStyles = () => {
+    if (variant === "primary") {
+      return {
+        background: 'var(--accent-primary)',
+        color: 'white',
+      };
+    }
+    if (variant === "secondary") {
+      return {
+        background: 'var(--bg-secondary)',
+        border: '1px solid var(--border-color)',
+        color: 'var(--text-primary)',
+      };
+    }
+    return {
+      background: 'transparent',
+      color: 'var(--text-secondary)',
+    };
+  };
+
+  return (
+    <button 
+      onClick={onClick} 
+      disabled={disabled} 
+      className={`${baseStyles} ${className} hover:opacity-90`}
+      style={getStyles()}
+    >
+      {icon}
+      {children}
+    </button>
+  );
+};
+
+const Input = ({ 
+  label, 
+  type = "text", 
+  value, 
+  onChange, 
+  placeholder, 
+  required,
+  prefix
+}: { 
+  label: string; 
+  type?: string; 
+  value: string; 
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; 
+  placeholder?: string; 
+  required?: boolean;
+  prefix?: string;
+}) => (
+  <div className="space-y-1.5">
+    <label 
+      className="block text-xs font-medium"
+      style={{ color: 'var(--text-muted)' }}
+    >
+      {label} {required && <span style={{ color: 'var(--accent-primary)' }}>*</span>}
+    </label>
+    <div className="relative flex rounded-lg overflow-hidden" style={{ border: '1px solid var(--border-color)' }}>
+      {prefix && (
+        <span 
+          className="inline-flex items-center px-3 text-sm select-none whitespace-nowrap"
+          style={{ 
+            background: 'var(--bg-tertiary)',
+            color: 'var(--text-muted)',
+            borderRight: '1px solid var(--border-color)'
+          }}
+        >
+          {prefix}
+        </span>
+      )}
+      <input
+        type={type}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className="block w-full px-3 py-2.5 text-sm outline-none"
+        style={{
+          background: 'var(--bg-secondary)',
+          color: 'var(--text-primary)',
+        }}
+      />
+    </div>
+  </div>
+);
+
+const FileUpload = ({ 
+  label, 
+  onChange, 
+  accept = ".pdf",
+  status
+}: { 
+  label: string; 
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; 
+  accept?: string;
+  status?: string;
+}) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div 
+      onClick={() => fileInputRef.current?.click()}
+      className="group relative flex flex-col items-center justify-center w-full h-24 rounded-lg transition-all cursor-pointer"
+      style={{
+        border: `2px dashed ${status ? 'var(--success)' : 'var(--border-color)'}`,
+        background: status ? 'var(--success-soft)' : 'var(--bg-tertiary)',
+      }}
+    >
+      <input 
+        ref={fileInputRef} 
+        type="file" 
+        className="hidden" 
+        accept={accept} 
+        onChange={onChange} 
+      />
+      <div className="flex flex-col items-center gap-1.5 transition-all group-hover:scale-105">
+        {status ? (
+          <>
+            <div 
+              className="p-1.5 rounded-full"
+              style={{ background: 'var(--success)', color: 'white' }}
+            >
+              <CheckIcon className="w-3.5 h-3.5" />
+            </div>
+            <span className="text-xs font-medium" style={{ color: 'var(--success)' }}>{status}</span>
+          </>
+        ) : (
+          <>
+            <div 
+              className="p-2 rounded-full"
+              style={{ background: 'var(--bg-secondary)', color: 'var(--accent-primary)' }}
+            >
+              <UploadIcon className="w-4 h-4" />
+            </div>
+            <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{label}</span>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const ModeToggle = ({ mode, setMode, options }: { mode: string; setMode: (mode: string) => void; options: { value: string; label: string }[] }) => (
+  <div 
+    className="flex rounded-md p-0.5"
+    style={{ background: 'var(--bg-tertiary)' }}
+  >
+    {options.map((option) => (
+      <button
+        key={option.value}
+        onClick={() => setMode(option.value)}
+        className="px-2.5 py-1 text-xs font-medium rounded transition-all"
+        style={{
+          background: mode === option.value ? 'var(--bg-secondary)' : 'transparent',
+          color: mode === option.value ? 'var(--accent-primary)' : 'var(--text-muted)',
+        }}
+      >
+        {option.label}
+      </button>
+    ))}
+  </div>
+);
+
+export default function GeneratePage() {
+  const router = useRouter();
+  const [theme, setTheme] = useState('light');
+  const [activeTab, setActiveTab] = useState<"create" | "profile">("create");
+  const [idealCoverLetter, setIdealCoverLetter] = useState("");
+  const [jobDescription, setJobDescription] = useState("");
+  const [extraNotes, setExtraNotes] = useState("");
+  const [generatedCoverLetter, setGeneratedCoverLetter] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [isSavingResume, setIsSavingResume] = useState(false);
+  const [message, setMessage] = useState("");
+  const [inputMode, setInputMode] = useState<"text" | "pdf">("pdf");
+  const [resumeInputMode, setResumeInputMode] = useState<"text" | "pdf">("pdf");
+  const [resume, setResume] = useState("");
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [profile, setProfile] = useState<UserProfile>({
+    full_name: "",
+    email: "",
+    phone: "",
+    linkedin_url: "",
+    github_url: "",
+    portfolio_url: "",
+  });
+
+  // Initialize theme and check auth
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', 'dark');
+
+    // Check if user is logged in
+    const token = localStorage.getItem('token');
+    const userStr = localStorage.getItem('user');
+    if (!token || !userStr) {
+      router.push('/login');
+      return;
+    }
+    
+    try {
+      const user = JSON.parse(userStr);
+      setAuthUser(user);
+    } catch {
+      router.push('/login');
+    }
+  }, [router]);
+
+  const showMessage = (msg: string) => {
+    setMessage(msg);
+    setTimeout(() => setMessage(""), 3000);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    router.push('/');
+  };
+
+  const updateProfile = (field: keyof UserProfile, value: string) => {
+    setProfile((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleUnauthorized = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    router.push('/login');
+  };
+
+  const saveProfile = async () => {
+    if (!profile.full_name.trim()) {
+      showMessage("Please enter your full name");
+      return;
+    }
+    setIsSavingProfile(true);
+    try {
+      const profileToSend = {
+        ...profile,
+        linkedin_url: profile.linkedin_url ? `linkedin.com/in/${profile.linkedin_url}` : "",
+        github_url: profile.github_url ? `github.com/${profile.github_url}` : "",
+        portfolio_url: profile.portfolio_url ? `https://${profile.portfolio_url}` : "",
+      };
+      const res = await fetch(`${API_BASE}/user-profile`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify(profileToSend),
+      });
+      if (res.status === 401) { handleUnauthorized(); return; }
+      if (!res.ok) throw new Error("Failed to save profile");
+      showMessage("Profile saved successfully!");
+    } catch {
+      showMessage("Error saving profile");
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  const saveIdealCoverLetterText = async () => {
+    if (!idealCoverLetter.trim()) return;
+    setIsSaving(true);
+    try {
+      const res = await fetch(`${API_BASE}/ideal-cover-letter/text`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify({ content: idealCoverLetter }),
+      });
+      if (res.status === 401) { handleUnauthorized(); return; }
+      if (!res.ok) throw new Error("Failed to save");
+      showMessage("Cover letter template saved!");
+    } catch {
+      showMessage("Error saving cover letter");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const saveResumeText = async () => {
+    if (!resume.trim()) return;
+    setIsSavingResume(true);
+    try {
+      const res = await fetch(`${API_BASE}/resume/text`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify({ content: resume }),
+      });
+      if (res.status === 401) { handleUnauthorized(); return; }
+      if (!res.ok) throw new Error("Failed to save");
+      showMessage("Resume text saved!");
+    } catch {
+      showMessage("Error saving resume");
+    } finally {
+      setIsSavingResume(false);
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'resume' | 'cover-letter') => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const isResume = type === 'resume';
+    const setSaving = isResume ? setIsSavingResume : setIsSaving;
+    const setContent = isResume ? setResume : setIdealCoverLetter;
+    const endpoint = isResume ? '/resume/pdf' : '/ideal-cover-letter/pdf';
+
+    setSaving(true);
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_BASE}${endpoint}`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: formData,
+      });
+      if (res.status === 401) { handleUnauthorized(); return; }
+      if (!res.ok) throw new Error("Failed to upload");
+      const data = await res.json();
+      setContent(data.content);
+      showMessage(`${isResume ? 'Resume' : 'Cover letter'} uploaded successfully!`);
+    } catch {
+      showMessage(`Error uploading ${isResume ? 'resume' : 'PDF'}`);
+    } finally {
+      setSaving(false);
+      e.target.value = "";
+    }
+  };
+
+  const generateCoverLetter = async () => {
+    if (!jobDescription.trim()) {
+      showMessage("Please enter a job description");
+      return;
+    }
+    setIsLoading(true);
+    setGeneratedCoverLetter("");
+    try {
+      const res = await fetch(`${API_BASE}/generate-cover-letter`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify({ 
+          job_description: jobDescription,
+          extra_notes: extraNotes 
+        }),
+      });
+      if (res.status === 401) { handleUnauthorized(); return; }
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || "Failed to generate");
+      }
+      const data = await res.json();
+      setGeneratedCoverLetter(data.cover_letter);
+      showMessage("Cover letter generated!");
+    } catch (err) {
+      showMessage(err instanceof Error ? err.message : "Error generating cover letter");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Load initial data - only runs after authUser is set
+  useEffect(() => {
+    if (!authUser) return; // Wait for auth check to complete
+    
+    const fetchData = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      try {
+        const headers = { Authorization: `Bearer ${token}` };
+        const [profileRes, letterRes, resumeRes] = await Promise.all([
+          fetch(`${API_BASE}/user-profile`, { headers }),
+          fetch(`${API_BASE}/ideal-cover-letter`, { headers }),
+          fetch(`${API_BASE}/resume`, { headers })
+        ]);
+        
+        // If any request returns 401, clear auth and redirect to login
+        if (profileRes.status === 401 || letterRes.status === 401 || resumeRes.status === 401) {
+          handleUnauthorized();
+          return;
+        }
+        
+        if (profileRes.ok) {
+          const data = await profileRes.json();
+          setProfile({
+            ...data,
+            linkedin_url: (data.linkedin_url || '').replace('linkedin.com/in/', ''),
+            github_url: (data.github_url || '').replace('github.com/', ''),
+            portfolio_url: (data.portfolio_url || '').replace('https://', '')
+          });
+        }
+        if (letterRes.ok) {
+          const data = await letterRes.json();
+          if (data.content) setIdealCoverLetter(data.content);
+        }
+        if (resumeRes.ok) {
+          const data = await resumeRes.json();
+          if (data.content) setResume(data.content);
+        }
+      } catch (e) {
+        console.error("Failed to load initial data");
+      }
+    };
+    fetchData();
+  }, [authUser]);
+
+  // Close user menu when clicking outside
+  useEffect(() => {
+    const handleClick = () => setUserMenuOpen(false);
+    if (userMenuOpen) {
+      document.addEventListener('click', handleClick);
+      return () => document.removeEventListener('click', handleClick);
+    }
+  }, [userMenuOpen]);
+
+  if (!authUser) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-primary)' }}>
+        <LoadingSpinner className="w-6 h-6" />
+      </div>
+    );
+  }
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="flex min-h-screen font-sans"
+      style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}
+    >
+      {/* Toast Notification */}
+      {message && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
+          <div 
+            className="glass px-4 py-2 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            <CheckIcon className="w-4 h-4" style={{ color: 'var(--success)' }} />
+            {message}
+          </div>
+        </div>
+      )}
+
+      {/* Sidebar Navigation */}
+      <aside 
+        className="w-60 flex flex-col shrink-0 fixed left-0 top-0 bottom-0"
+        style={{ 
+          background: 'var(--bg-secondary)',
+          borderRight: '1px solid var(--border-color)'
+        }}
+      >
+        <div className="p-4">
+          <div className="flex items-center justify-between mb-6">
+            <Link href="/" className="flex items-center gap-2">
+              <div 
+                className="p-1.5 rounded-lg"
+                style={{ background: 'var(--accent-primary)' }}
+              >
+                <SparklesIcon className="w-4 h-4 text-white" />
+              </div>
+              <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>CoverCraft</span>
+            </Link>
+{/* Theme toggle hidden */}
+          </div>
+
+          <nav className="space-y-1">
+            <NavLink 
+              icon={<HomeIcon className="w-4 h-4" />} 
+              label="Generate" 
+              active={activeTab === "create"} 
+              onClick={() => setActiveTab("create")} 
+            />
+            <NavLink 
+              icon={<UserIcon className="w-4 h-4" />} 
+              label="My Profile" 
+              active={activeTab === "profile"} 
+              onClick={() => setActiveTab("profile")} 
+            />
+          </nav>
+        </div>
+
+        {/* User Menu */}
+        <div 
+          className="mt-auto p-4 relative"
+          style={{ borderTop: '1px solid var(--border-color)' }}
+        >
+          {/* Dropdown Menu */}
+          {userMenuOpen && (
+            <div 
+              className="absolute bottom-full left-4 right-4 mb-2 py-1 rounded-lg shadow-lg overflow-hidden"
+              style={{ 
+                background: 'var(--bg-secondary)',
+                border: '1px solid var(--border-color)'
+              }}
+            >
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors hover:bg-[var(--bg-tertiary)]"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                <LogoutIcon className="w-4 h-4" />
+                Log out
+              </button>
+            </div>
+          )}
+
+          <button 
+            onClick={(e) => {
+              e.stopPropagation();
+              setUserMenuOpen(!userMenuOpen);
+            }}
+            className="w-full flex items-center gap-3 p-2 rounded-lg transition-colors hover:bg-[var(--bg-tertiary)]"
+          >
+            <div 
+              className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium"
+              style={{ background: 'var(--accent-primary)' }}
+            >
+              {authUser.name.charAt(0).toUpperCase()}
+            </div>
+            <div className="flex-1 min-w-0 text-left">
+              <p className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}>
+                {authUser.name}
+              </p>
+              <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
+                {authUser.email}
+              </p>
+            </div>
+            <ChevronUpIcon 
+              className={`w-4 h-4 transition-transform ${userMenuOpen ? '' : 'rotate-180'}`}
+              style={{ color: 'var(--text-muted)' }}
+            />
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 ml-60 overflow-y-auto min-h-screen">
+        <div className="max-w-6xl mx-auto px-8 py-8">
+          
+          {activeTab === "profile" && (
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-6"
+            >
+              {/* Profile Header */}
+              <div 
+                className="rounded-xl p-6 flex items-center gap-6"
+                style={{ 
+                  background: 'var(--bg-secondary)',
+                  border: '1px solid var(--border-color)'
+                }}
+              >
+                <div 
+                  className="w-20 h-20 rounded-full flex items-center justify-center text-3xl font-semibold text-white shrink-0"
+                  style={{ background: 'var(--accent-primary)' }}
+                >
+                  {profile.full_name ? profile.full_name.charAt(0).toUpperCase() : 'U'}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h1 className="text-2xl font-semibold mb-1 truncate" style={{ color: 'var(--text-primary)' }}>
+                    {profile.full_name || 'Your Profile'}
+                  </h1>
+                  <p className="text-sm truncate" style={{ color: 'var(--text-muted)' }}>
+                    {profile.email || 'Add your information below'}
+                  </p>
+                  {/* Profile Completion */}
+                  <div className="flex items-center gap-3 mt-3">
+                    <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-tertiary)' }}>
+                      <div 
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{ 
+                          background: 'var(--accent-primary)',
+                          width: `${Math.round(([profile.full_name, profile.email, profile.phone, profile.linkedin_url, profile.github_url, profile.portfolio_url].filter(Boolean).length / 6) * 100)}%`
+                        }}
+                      />
+                    </div>
+                    <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                      {[profile.full_name, profile.email, profile.phone, profile.linkedin_url, profile.github_url, profile.portfolio_url].filter(Boolean).length}/6 fields
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Two Column Layout */}
+              <div className="grid lg:grid-cols-2 gap-6">
+                {/* Personal Information */}
+                <Card title="Personal Information" icon={<UserIcon className="w-4 h-4" />}>
+                  <div className="grid gap-4">
+                    <Input label="Full Name" value={profile.full_name} onChange={(e) => updateProfile("full_name", e.target.value)} placeholder="Jane Doe" required />
+                    <Input label="Email" type="email" value={profile.email} onChange={(e) => updateProfile("email", e.target.value)} placeholder="jane@example.com" />
+                    <Input label="Phone" type="tel" value={profile.phone} onChange={(e) => updateProfile("phone", e.target.value)} placeholder="+1 (555) 000-0000" />
+                  </div>
+                </Card>
+
+                {/* Professional Links */}
+                <Card title="Professional Links" icon={<DocumentIcon className="w-4 h-4" />}>
+                  <div className="grid gap-4">
+                    <Input label="LinkedIn" value={profile.linkedin_url} onChange={(e) => updateProfile("linkedin_url", e.target.value)} placeholder="username" prefix="linkedin.com/in/" />
+                    <Input label="GitHub" value={profile.github_url} onChange={(e) => updateProfile("github_url", e.target.value)} placeholder="username" prefix="github.com/" />
+                    <Input label="Portfolio" value={profile.portfolio_url} onChange={(e) => updateProfile("portfolio_url", e.target.value)} placeholder="yoursite.com" prefix="https://" />
+                  </div>
+                </Card>
+              </div>
+
+              {/* Save Button */}
+              <div 
+                className="flex items-center justify-between p-4 rounded-xl"
+                style={{ 
+                  background: 'var(--bg-secondary)',
+                  border: '1px solid var(--border-color)'
+                }}
+              >
+                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                  This info will be included in your generated cover letters.
+                </p>
+                <Button onClick={saveProfile} disabled={isSavingProfile}>
+                  {isSavingProfile ? <LoadingSpinner className="w-4 h-4" /> : "Save Changes"}
+                </Button>
+              </div>
+            </motion.div>
+          )}
+
+          {activeTab === "create" && (
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-5"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h1 className="text-2xl font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Generate Cover Letter</h1>
+                  <p className="text-sm" style={{ color: 'var(--text-muted)' }}>AI-powered, tailored to the job.</p>
+                </div>
+              </div>
+
+              <div className="grid lg:grid-cols-12 gap-5">
+                {/* Left Column - Inputs */}
+                <div className="lg:col-span-5 space-y-4">
+                  <Card 
+                    title="Resume" 
+                    icon={<DocumentIcon className="w-4 h-4" />}
+                    action={
+                      <ModeToggle
+                        mode={resumeInputMode}
+                        setMode={(m) => setResumeInputMode(m as "text" | "pdf")}
+                        options={[
+                          { value: 'pdf', label: 'PDF' },
+                          { value: 'text', label: 'Text' }
+                        ]}
+                      />
+                    }
+                  >
+                    {resumeInputMode === 'pdf' ? (
+                      <FileUpload 
+                        label="Upload Resume PDF" 
+                        onChange={(e) => handleFileUpload(e, 'resume')} 
+                        status={resume ? "Uploaded" : undefined}
+                      />
+                    ) : (
+                      <div className="space-y-2">
+                        <textarea 
+                          value={resume} 
+                          onChange={(e) => setResume(e.target.value)} 
+                          placeholder="Paste your resume text..." 
+                          className="w-full h-28 p-3 text-sm rounded-lg resize-none outline-none"
+                          style={{
+                            background: 'var(--bg-tertiary)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                        />
+                        <Button variant="secondary" onClick={saveResumeText} disabled={isSavingResume} className="w-full">Save</Button>
+                      </div>
+                    )}
+                  </Card>
+
+                  <Card 
+                    title="Example Cover Letter" 
+                    icon={<SparklesIcon className="w-4 h-4" />}
+                    action={
+                      <ModeToggle
+                        mode={inputMode}
+                        setMode={(m) => setInputMode(m as "text" | "pdf")}
+                        options={[
+                          { value: 'pdf', label: 'PDF' },
+                          { value: 'text', label: 'Text' }
+                        ]}
+                      />
+                    }
+                  >
+                    {inputMode === 'pdf' ? (
+                      <FileUpload 
+                        label="Upload Example PDF" 
+                        onChange={(e) => handleFileUpload(e, 'cover-letter')}
+                        status={idealCoverLetter ? "Uploaded" : undefined}
+                      />
+                    ) : (
+                      <div className="space-y-2">
+                        <textarea 
+                          value={idealCoverLetter} 
+                          onChange={(e) => setIdealCoverLetter(e.target.value)} 
+                          placeholder="Paste an example cover letter..." 
+                          className="w-full h-28 p-3 text-sm rounded-lg resize-none outline-none"
+                          style={{
+                            background: 'var(--bg-tertiary)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                        />
+                        <Button variant="secondary" onClick={saveIdealCoverLetterText} disabled={isSaving} className="w-full">Save</Button>
+                      </div>
+                    )}
+                  </Card>
+
+                  <Card title="Job Description" icon={<DocumentIcon className="w-4 h-4" />}>
+                    <textarea
+                      value={jobDescription}
+                      onChange={(e) => setJobDescription(e.target.value)}
+                      placeholder="Paste the job description..."
+                      className="w-full h-32 p-3 text-sm rounded-lg resize-none outline-none"
+                      style={{
+                        background: 'var(--bg-tertiary)',
+                        border: '1px solid var(--border-color)',
+                        color: 'var(--text-primary)',
+                      }}
+                    />
+                  </Card>
+
+                  <Card title="Extra Notes" icon={<NotesIcon className="w-4 h-4" />}>
+                    <textarea
+                      value={extraNotes}
+                      onChange={(e) => setExtraNotes(e.target.value)}
+                      placeholder="Any specific points to highlight..."
+                      className="w-full h-20 p-3 text-sm rounded-lg resize-none outline-none"
+                      style={{
+                        background: 'var(--bg-tertiary)',
+                        border: '1px solid var(--border-color)',
+                        color: 'var(--text-primary)',
+                      }}
+                    />
+                  </Card>
+                  
+                  <Button 
+                    onClick={generateCoverLetter} 
+                    disabled={isLoading} 
+                    className="w-full py-3"
+                  >
+                    {isLoading ? (
+                      <>
+                        <LoadingSpinner className="w-4 h-4" /> Generating...
+                      </>
+                    ) : (
+                      <>
+                        <SparklesIcon className="w-4 h-4" /> Generate
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                {/* Right Column - Output */}
+                <div className="lg:col-span-7 flex flex-col">
+                  <div 
+                    className="rounded-xl flex flex-col overflow-hidden flex-1 min-h-[500px]"
+                    style={{
+                      background: 'var(--bg-secondary)',
+                      border: '1px solid var(--border-color)',
+                    }}
+                  >
+                    <div 
+                      className="px-4 py-3 flex justify-between items-center"
+                      style={{
+                        borderBottom: '1px solid var(--border-subtle)',
+                        background: 'var(--bg-tertiary)',
+                      }}
+                    >
+                      <h3 className="font-medium text-sm flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+                        <DocumentIcon className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
+                        Output
+                      </h3>
+                      {generatedCoverLetter && (
+                        <Button 
+                          variant="ghost" 
+                          onClick={() => {
+                            navigator.clipboard.writeText(generatedCoverLetter);
+                            showMessage("Copied!");
+                          }}
+                          className="!py-1 !px-2 !text-xs"
+                          icon={<CopyIcon className="w-3.5 h-3.5" />}
+                        >
+                          Copy
+                        </Button>
+                      )}
+                    </div>
+                    
+                    <div 
+                      className="p-5 flex-1 overflow-auto"
+                      style={{ background: 'var(--bg-secondary)' }}
+                    >
+                      {generatedCoverLetter ? (
+                        <div 
+                          className="whitespace-pre-wrap text-sm leading-relaxed"
+                          style={{ color: 'var(--text-primary)' }}
+                        >
+                          {generatedCoverLetter}
+                        </div>
+                      ) : (
+                        <div className="h-full flex flex-col items-center justify-center text-center py-16">
+                          <div 
+                            className="w-12 h-12 rounded-xl flex items-center justify-center mb-3 animate-float"
+                            style={{ background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)' }}
+                          >
+                            <SparklesIcon className="w-5 h-5" style={{ color: 'var(--text-muted)' }} />
+                          </div>
+                          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                            Your cover letter will appear here
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </div>
+      </main>
+    </motion.div>
+  );
+}
