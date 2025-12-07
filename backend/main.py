@@ -19,13 +19,28 @@ from auth import (
 
 load_dotenv()
 
-# Create database tables
-Base.metadata.create_all(bind=engine)
+# Create database tables (with error handling)
+try:
+    Base.metadata.create_all(bind=engine)
+except Exception as e:
+    print(f"Warning: Could not create database tables: {e}")
 
 app = FastAPI(title="Cover Letter Writer API")
 
 # CORS for frontend
-allowed_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+allowed_origins_str = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000")
+# Split by comma and strip whitespace from each origin
+allowed_origins = [origin.strip() for origin in allowed_origins_str.split(",") if origin.strip()]
+print(f"CORS allowed origins: {allowed_origins}")  # Debug log
+
+# Startup event to verify server is running
+@app.on_event("startup")
+async def startup_event():
+    port = os.getenv("PORT", "8000")
+    print(f"🚀 Server starting on port {port}")
+    print(f"📊 Database URL configured: {'Yes' if os.getenv('DATABASE_URL') else 'No'}")
+    print(f"🔑 OpenAI API Key configured: {'Yes' if os.getenv('OPENAI_API_KEY') else 'No'}")
+    print(f"🌐 CORS origins: {allowed_origins}")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
@@ -34,7 +49,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Initialize OpenAI client (will fail at runtime if key is missing, but won't crash startup)
+openai_api_key = os.getenv("OPENAI_API_KEY")
+if openai_api_key:
+    client = OpenAI(api_key=openai_api_key)
+else:
+    print("Warning: OPENAI_API_KEY not set. OpenAI features will not work.")
+    client = None
 
 
 # Pydantic Models
@@ -378,6 +399,9 @@ def generate_cover_letter(
     
     """
 
+    if not client:
+        raise HTTPException(status_code=500, detail="OpenAI API key not configured")
+    
     try:
         response = client.chat.completions.create(
             model="gpt-4o-mini",
