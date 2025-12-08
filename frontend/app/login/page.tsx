@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 
@@ -133,9 +134,13 @@ export default function LoginPage() {
         >
           {/* Logo */}
           <Link href="/" className="inline-flex items-center gap-2 mb-8 md:mb-12">
-            <div className="p-1.5 rounded-lg" style={{ background: "var(--accent-primary)" }}>
-              <SparklesIcon className="w-4 h-4 text-white" />
-            </div>
+            <Image
+              src="/logo.png"
+              alt="CraftCover Logo"
+              width={24}
+              height={24}
+              className="w-6 h-6"
+            />
             <span className="font-semibold" style={{ color: "var(--text-primary)" }}>CraftCover</span>
           </Link>
 

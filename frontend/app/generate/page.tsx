@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import jsPDF from "jspdf";
@@ -1092,12 +1093,13 @@ export default function GeneratePage() {
         <div className="p-4">
           <div className="flex items-center justify-between mb-6">
             <Link href="/" className="flex items-center gap-2">
-              <div 
-                className="p-1.5 rounded-lg"
-                style={{ background: 'var(--accent-primary)' }}
-              >
-                <SparklesIcon className="w-4 h-4 text-white" />
-              </div>
+              <Image
+                src="/logo.png"
+                alt="CraftCover Logo"
+                width={24}
+                height={24}
+                className="w-6 h-6"
+              />
               <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>CraftCover</span>
             </Link>
             <button
@@ -1201,12 +1203,13 @@ export default function GeneratePage() {
           <MenuIcon className="w-5 h-5" />
         </button>
         <Link href="/" className="flex items-center gap-2">
-          <div 
-            className="p-1.5 rounded-lg"
-            style={{ background: 'var(--accent-primary)' }}
-          >
-            <SparklesIcon className="w-4 h-4 text-white" />
-          </div>
+          <Image
+            src="/logo.png"
+            alt="CraftCover Logo"
+            width={24}
+            height={24}
+            className="w-6 h-6"
+          />
           <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>CraftCover</span>
         </Link>
         <div className="w-9" /> {/* Spacer for centering */}
