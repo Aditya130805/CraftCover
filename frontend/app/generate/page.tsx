@@ -402,6 +402,32 @@ export default function GeneratePage() {
   const [generatedCoverLetter, setGeneratedCoverLetter] = useState("");
   const [editableCoverLetter, setEditableCoverLetter] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [pdfFilename, setPdfFilename] = useState("");
+  
+  // Save filename to database when it changes (debounced)
+  useEffect(() => {
+    if (!pdfFilename) return;
+    
+    const timeoutId = setTimeout(async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        
+        await fetch(`${API_BASE}/user-profile/pdf-filename`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ pdf_filename: pdfFilename }),
+        });
+      } catch (error) {
+        console.error("Failed to save PDF filename:", error);
+      }
+    }, 1000); // Debounce: save 1 second after user stops typing
+    
+    return () => clearTimeout(timeoutId);
+  }, [pdfFilename]);
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isSavingResume, setIsSavingResume] = useState(false);
@@ -638,6 +664,16 @@ export default function GeneratePage() {
       const data = await res.json();
       setGeneratedCoverLetter(data.cover_letter);
       setEditableCoverLetter(data.cover_letter); // Initialize editable version
+      
+      // Set default filename when cover letter is generated (only if no filename is set)
+      if (!pdfFilename) {
+        const date = new Date().toISOString().split('T')[0];
+        const defaultFilename = profile.full_name 
+          ? `${profile.full_name.replace(/\s+/g, ' ')} Cover Letter`
+          : `cover-letter-${date}`;
+        setPdfFilename(defaultFilename);
+      }
+      
       showMessage("Cover letter generated!");
     } catch (err) {
       showMessage(err instanceof Error ? err.message : "Error generating cover letter");
@@ -646,7 +682,7 @@ export default function GeneratePage() {
     }
   };
 
-  const downloadPDF = () => {
+  const downloadPDF = (customFilename?: string) => {
     const textToUse = editableCoverLetter || generatedCoverLetter;
     if (!textToUse) return;
 
@@ -915,16 +951,34 @@ export default function GeneratePage() {
       });
     });
 
-    // Generate filename with user's name if available
-    const date = new Date().toISOString().split('T')[0];
-    const filename = profile.full_name 
-      ? `${profile.full_name.replace(/\s+/g, ' ')} Cover Letter.pdf`
-      : `cover-letter-${date}.pdf`;
+    // Generate filename - use custom filename if provided, otherwise use default
+    let filename: string;
+    if (customFilename) {
+      // Sanitize filename - remove invalid characters
+      let sanitized = customFilename.trim()
+        .replace(/[<>:"/\\|?*]/g, '') // Remove invalid filename characters
+        .replace(/\s+/g, ' '); // Normalize whitespace
+      
+      // Ensure filename ends with .pdf
+      filename = sanitized.endsWith('.pdf') ? sanitized : `${sanitized}.pdf`;
+      
+      // Fallback if filename is empty after sanitization
+      if (!filename || filename === '.pdf') {
+        const date = new Date().toISOString().split('T')[0];
+        filename = `cover-letter-${date}.pdf`;
+      }
+    } else {
+      const date = new Date().toISOString().split('T')[0];
+      filename = profile.full_name 
+        ? `${profile.full_name.replace(/\s+/g, ' ')} Cover Letter.pdf`
+        : `cover-letter-${date}.pdf`;
+    }
 
     // Save the PDF
     doc.save(filename);
     showMessage("PDF downloaded!");
   };
+
 
   // Load initial data - only runs after authUser is set
   useEffect(() => {
@@ -956,6 +1010,14 @@ export default function GeneratePage() {
             github_url: (data.github_url || '').replace('github.com/', ''),
             portfolio_url: (data.portfolio_url || '').replace('https://', '')
           });
+          
+          // Load saved PDF filename from database, or set default
+          if (data.pdf_filename) {
+            setPdfFilename(data.pdf_filename);
+          } else if (data.full_name) {
+            const defaultFilename = `${data.full_name.replace(/\s+/g, ' ')} Cover Letter`;
+            setPdfFilename(defaultFilename);
+          }
         }
         if (letterRes.ok) {
           const data = await letterRes.json();
@@ -1422,39 +1484,66 @@ export default function GeneratePage() {
                     }}
                   >
                     <div 
-                      className="px-4 py-3 flex justify-between items-center"
+                      className="px-4 py-3"
                       style={{
                         borderBottom: '1px solid var(--border-subtle)',
                         background: 'var(--bg-tertiary)',
                       }}
                     >
-                      <h3 className="font-medium text-sm flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-                        <DocumentIcon className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
-                        Output
-                      </h3>
-                      {generatedCoverLetter && (
-                        <div className="flex items-center gap-2">
-                          <Button 
-                            variant="ghost" 
-                            onClick={() => {
-                              navigator.clipboard.writeText(editableCoverLetter || generatedCoverLetter);
-                              showMessage("Copied!");
-                            }}
-                            className="!py-1 !px-2 !text-xs"
-                            icon={<CopyIcon className="w-3.5 h-3.5" />}
-                          >
-                            Copy
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            onClick={downloadPDF}
-                            className="!py-1 !px-2 !text-xs"
-                            icon={<DownloadIcon className="w-3.5 h-3.5" />}
-                          >
-                            Download PDF
-                          </Button>
-                        </div>
-                      )}
+                      <div className="flex justify-between items-center mb-2">
+                        <h3 className="font-medium text-sm flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+                          <DocumentIcon className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
+                          Output
+                        </h3>
+                        {generatedCoverLetter && (
+                          <div className="flex items-center gap-2">
+                            <Button 
+                              variant="ghost" 
+                              onClick={() => {
+                                navigator.clipboard.writeText(editableCoverLetter || generatedCoverLetter);
+                                showMessage("Copied!");
+                              }}
+                              className="!py-1 !px-2 !text-xs"
+                              icon={<CopyIcon className="w-3.5 h-3.5" />}
+                            >
+                              Copy
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              onClick={() => downloadPDF(pdfFilename)}
+                              className="!py-1 !px-2 !text-xs"
+                              icon={<DownloadIcon className="w-3.5 h-3.5" />}
+                            >
+                              Download PDF
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <label className="text-xs font-medium whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
+                          Filename:
+                        </label>
+                        <input
+                          type="text"
+                          value={pdfFilename}
+                          onChange={(e) => setPdfFilename(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && generatedCoverLetter) {
+                              downloadPDF(pdfFilename);
+                            }
+                          }}
+                          className="flex-1 px-2 py-1 rounded text-xs outline-none"
+                          style={{
+                            background: 'var(--bg-secondary)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                          placeholder="Enter filename..."
+                        />
+                        <span className="text-xs whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
+                          .pdf
+                        </span>
+                      </div>
                     </div>
                     
                     <div 

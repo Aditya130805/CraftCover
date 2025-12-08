@@ -99,6 +99,11 @@ class UserProfileUpdate(BaseModel):
     linkedin_url: str
     github_url: str
     portfolio_url: str
+    pdf_filename: str = ""
+
+
+class PDFFilenameUpdate(BaseModel):
+    pdf_filename: str
 
 
 class GeneratedCoverLetter(BaseModel):
@@ -179,7 +184,8 @@ def get_user_profile(current_user: User = Depends(get_current_user), db: Session
             "phone": "",
             "linkedin_url": "",
             "github_url": "",
-            "portfolio_url": ""
+            "portfolio_url": "",
+            "pdf_filename": ""
         }
     return {
         "full_name": profile.full_name or "",
@@ -187,7 +193,8 @@ def get_user_profile(current_user: User = Depends(get_current_user), db: Session
         "phone": profile.phone or "",
         "linkedin_url": profile.linkedin_url or "",
         "github_url": profile.github_url or "",
-        "portfolio_url": profile.portfolio_url or ""
+        "portfolio_url": profile.portfolio_url or "",
+        "pdf_filename": profile.pdf_filename or ""
     }
 
 
@@ -210,6 +217,7 @@ def save_user_profile(
     profile.linkedin_url = data.linkedin_url
     profile.github_url = data.github_url
     profile.portfolio_url = data.portfolio_url
+    profile.pdf_filename = data.pdf_filename
     
     db.commit()
     
@@ -219,8 +227,28 @@ def save_user_profile(
         "phone": profile.phone,
         "linkedin_url": profile.linkedin_url,
         "github_url": profile.github_url,
-        "portfolio_url": profile.portfolio_url
+        "portfolio_url": profile.portfolio_url,
+        "pdf_filename": profile.pdf_filename
     }}
+
+
+@app.post("/user-profile/pdf-filename")
+def save_pdf_filename(
+    data: PDFFilenameUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Save the user's preferred PDF filename."""
+    profile = db.query(UserProfile).filter(UserProfile.user_id == current_user.id).first()
+    
+    if not profile:
+        profile = UserProfile(user_id=current_user.id)
+        db.add(profile)
+    
+    profile.pdf_filename = data.pdf_filename
+    db.commit()
+    
+    return {"message": "PDF filename saved successfully", "pdf_filename": profile.pdf_filename}
 
 
 # Resume Endpoints

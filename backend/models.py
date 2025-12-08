@@ -30,6 +30,7 @@ class UserProfile(Base):
     linkedin_url = Column(String(255), default="")
     github_url = Column(String(255), default="")
     portfolio_url = Column(String(255), default="")
+    pdf_filename = Column(String(255), default="")
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     user = relationship("User", back_populates="profile")
