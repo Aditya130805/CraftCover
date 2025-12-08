@@ -84,7 +84,7 @@ export default function LandingPage() {
               <SparklesIcon className="w-4 h-4 text-white" />
             </div>
             <span className="font-semibold text-base md:text-lg" style={{ color: "var(--text-primary)" }}>
-              CoverCraft
+              CraftCover
             </span>
           </Link>
 
@@ -234,7 +234,7 @@ export default function LandingPage() {
       <footer className="relative z-10 px-4 md:px-6 py-4">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3">
           <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-            © 2025 CoverCraft
+            © 2025 CraftCover
           </p>
           <span className="hidden sm:inline" style={{ color: "var(--border-color)" }}>·</span>
           <a 

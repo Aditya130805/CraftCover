@@ -10,7 +10,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "CoverCraft - AI Cover Letter Generator",
+  title: "CraftCover - AI Cover Letter Generator",
   description: "Generate tailored, professional cover letters with AI in seconds",
 };
 

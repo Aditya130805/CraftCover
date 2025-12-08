@@ -311,45 +311,45 @@ const FileUpload = ({
 
   return (
     <div className="relative">
-      <div 
+    <div 
         onClick={() => !status && fileInputRef.current?.click()}
         className="group relative flex flex-col items-center justify-center w-full h-24 rounded-lg transition-all"
-        style={{
+      style={{
           border: `2px dashed ${status ? 'var(--accent-primary)' : 'var(--border-color)'}`,
           background: status ? 'var(--accent-soft)' : 'var(--bg-tertiary)',
           cursor: status ? 'default' : 'pointer',
-        }}
-      >
-        <input 
-          ref={fileInputRef} 
-          type="file" 
-          className="hidden" 
-          accept={accept} 
-          onChange={onChange} 
-        />
-        <div className="flex flex-col items-center gap-1.5 transition-all group-hover:scale-105">
-          {status ? (
-            <>
-              <div 
-                className="p-1.5 rounded-full"
+      }}
+    >
+      <input 
+        ref={fileInputRef} 
+        type="file" 
+        className="hidden" 
+        accept={accept} 
+        onChange={onChange} 
+      />
+      <div className="flex flex-col items-center gap-1.5 transition-all group-hover:scale-105">
+        {status ? (
+          <>
+            <div 
+              className="p-1.5 rounded-full"
                 style={{ background: 'var(--accent-primary)', color: 'white' }}
-              >
-                <CheckIcon className="w-3.5 h-3.5" />
-              </div>
+            >
+              <CheckIcon className="w-3.5 h-3.5" />
+            </div>
               <span className="text-xs font-medium" style={{ color: 'var(--accent-primary)' }}>{status}</span>
-            </>
-          ) : (
-            <>
-              <div 
-                className="p-2 rounded-full"
-                style={{ background: 'var(--bg-secondary)', color: 'var(--accent-primary)' }}
-              >
-                <UploadIcon className="w-4 h-4" />
-              </div>
-              <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{label}</span>
-            </>
-          )}
-        </div>
+          </>
+        ) : (
+          <>
+            <div 
+              className="p-2 rounded-full"
+              style={{ background: 'var(--bg-secondary)', color: 'var(--accent-primary)' }}
+            >
+              <UploadIcon className="w-4 h-4" />
+            </div>
+            <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{label}</span>
+          </>
+        )}
+      </div>
       </div>
       {status && onRemove && (
         <button
@@ -642,7 +642,7 @@ export default function GeneratePage() {
       return;
     }
     setIsLoading(true);
-      setGeneratedCoverLetter("");
+    setGeneratedCoverLetter("");
       setEditableCoverLetter("");
     try {
       const res = await fetch(`${API_BASE}/generate-cover-letter`, {
@@ -1098,7 +1098,7 @@ export default function GeneratePage() {
               >
                 <SparklesIcon className="w-4 h-4 text-white" />
               </div>
-              <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>CoverCraft</span>
+              <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>CraftCover</span>
             </Link>
             <button
               onClick={() => setMobileMenuOpen(false)}
@@ -1207,7 +1207,7 @@ export default function GeneratePage() {
           >
             <SparklesIcon className="w-4 h-4 text-white" />
           </div>
-          <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>CoverCraft</span>
+          <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>CraftCover</span>
         </Link>
         <div className="w-9" /> {/* Spacer for centering */}
       </header>
@@ -1340,17 +1340,17 @@ export default function GeneratePage() {
                     ) : (
                       <div className="space-y-2">
                         <div className="relative">
-                          <textarea 
-                            value={resume} 
-                            onChange={(e) => setResume(e.target.value)} 
-                            placeholder="Paste your resume text..." 
+                        <textarea 
+                          value={resume} 
+                          onChange={(e) => setResume(e.target.value)} 
+                          placeholder="Paste your resume text..." 
                             className="w-full h-28 p-3 text-sm rounded-lg resize-none outline-none pr-10"
-                            style={{
-                              background: 'var(--bg-tertiary)',
-                              border: '1px solid var(--border-color)',
-                              color: 'var(--text-primary)',
-                            }}
-                          />
+                          style={{
+                            background: 'var(--bg-tertiary)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                        />
                           {resume && (
                             <button
                               onClick={handleRemoveResume}
@@ -1399,17 +1399,17 @@ export default function GeneratePage() {
                     ) : (
                       <div className="space-y-2">
                         <div className="relative">
-                          <textarea 
-                            value={idealCoverLetter} 
-                            onChange={(e) => setIdealCoverLetter(e.target.value)} 
-                            placeholder="Paste an example cover letter..." 
+                        <textarea 
+                          value={idealCoverLetter} 
+                          onChange={(e) => setIdealCoverLetter(e.target.value)} 
+                          placeholder="Paste an example cover letter..." 
                             className="w-full h-28 p-3 text-sm rounded-lg resize-none outline-none pr-10"
-                            style={{
-                              background: 'var(--bg-tertiary)',
-                              border: '1px solid var(--border-color)',
-                              color: 'var(--text-primary)',
-                            }}
-                          />
+                          style={{
+                            background: 'var(--bg-tertiary)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                        />
                           {idealCoverLetter && (
                             <button
                               onClick={handleRemoveCoverLetter}
@@ -1491,23 +1491,23 @@ export default function GeneratePage() {
                       }}
                     >
                       <div className="flex justify-between items-center mb-2">
-                        <h3 className="font-medium text-sm flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-                          <DocumentIcon className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
-                          Output
-                        </h3>
-                        {generatedCoverLetter && (
+                      <h3 className="font-medium text-sm flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+                        <DocumentIcon className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
+                        Output
+                      </h3>
+                      {generatedCoverLetter && (
                           <div className="flex items-center gap-2">
-                            <Button 
-                              variant="ghost" 
-                              onClick={() => {
+                        <Button 
+                          variant="ghost" 
+                          onClick={() => {
                                 navigator.clipboard.writeText(editableCoverLetter || generatedCoverLetter);
-                                showMessage("Copied!");
-                              }}
-                              className="!py-1 !px-2 !text-xs"
-                              icon={<CopyIcon className="w-3.5 h-3.5" />}
-                            >
-                              Copy
-                            </Button>
+                            showMessage("Copied!");
+                          }}
+                          className="!py-1 !px-2 !text-xs"
+                          icon={<CopyIcon className="w-3.5 h-3.5" />}
+                        >
+                          Copy
+                        </Button>
                             <Button 
                               variant="ghost" 
                               onClick={() => downloadPDF(pdfFilename)}

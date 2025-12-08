@@ -1,4 +1,5 @@
 import os
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, UploadFile, File, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr
@@ -25,22 +26,25 @@ try:
 except Exception as e:
     print(f"Warning: Could not create database tables: {e}")
 
-app = FastAPI(title="Cover Letter Writer API")
-
 # CORS for frontend
 allowed_origins_str = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000")
 # Split by comma and strip whitespace from each origin
 allowed_origins = [origin.strip() for origin in allowed_origins_str.split(",") if origin.strip()]
 print(f"CORS allowed origins: {allowed_origins}")  # Debug log
 
-# Startup event to verify server is running
-@app.on_event("startup")
-async def startup_event():
+# Lifespan event handler (replaces deprecated on_event)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
     port = os.getenv("PORT", "8000")
     print(f"🚀 Server starting on port {port}")
     print(f"📊 Database URL configured: {'Yes' if os.getenv('DATABASE_URL') else 'No'}")
     print(f"🔑 OpenAI API Key configured: {'Yes' if os.getenv('OPENAI_API_KEY') else 'No'}")
     print(f"🌐 CORS origins: {allowed_origins}")
+    yield
+    # Shutdown (if needed in the future)
+
+app = FastAPI(title="CraftCover API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -415,7 +419,7 @@ def generate_cover_letter(
         style_instruction = """Be creative and experimental! Try different approaches, tones, and writing styles. Generate a unique and compelling cover letter that stands out. Vary your approach - you can be more conversational, more formal, more storytelling-focused, or more direct. Experiment with different opening hooks and closing statements. Remember though that this is still a cover letter."""
     
     prompt = f"""
-    
+
     PERSONAL INFO:
     Name: {profile.full_name}
     Email: {profile.email}
@@ -426,9 +430,9 @@ def generate_cover_letter(
 
     RESUME:
     {resume_content}
-    
+
     {ideal_letter_section}
-    
+
     JOB DESCRIPTION:
     {data.job_description}
 
@@ -443,7 +447,7 @@ def generate_cover_letter(
 
     if not client:
         raise HTTPException(status_code=500, detail="OpenAI API key not configured")
-    
+
     try:
         response = client.chat.completions.create(
             model="gpt-5-mini",
@@ -463,7 +467,7 @@ def generate_cover_letter(
 
 @app.get("/")
 def read_root():
-    return {"message": "Cover Letter Writer API"}
+    return {"message": "CraftCover API"}
 
 
 if __name__ == "__main__":

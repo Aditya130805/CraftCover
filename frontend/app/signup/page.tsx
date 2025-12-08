@@ -156,7 +156,7 @@ export default function SignupPage() {
             <div className="p-1.5 rounded-lg" style={{ background: "var(--accent-primary)" }}>
               <SparklesIcon className="w-4 h-4 text-white" />
             </div>
-            <span className="font-semibold" style={{ color: "var(--text-primary)" }}>CoverCraft</span>
+            <span className="font-semibold" style={{ color: "var(--text-primary)" }}>CraftCover</span>
           </Link>
 
           {/* Title */}

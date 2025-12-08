@@ -1,4 +1,4 @@
-# CoverCraft
+# CraftCover
 
 AI-powered cover letter generator that creates tailored, professional cover letters in seconds.
 
@@ -40,7 +40,7 @@ AI-powered cover letter generator that creates tailored, professional cover lett
 
 ```bash
 git clone <repository-url>
-cd CoverCraft
+cd CraftCover
 ```
 
 ### 2. Backend Setup
@@ -61,7 +61,7 @@ touch .env
 
 Add the following to `backend/.env`:
 ```env
-DATABASE_URL=postgresql://user:password@localhost:5432/covercraft
+DATABASE_URL=postgresql://user:password@localhost:5432/craftcover
 OPENAI_API_KEY=your_openai_api_key_here
 SECRET_KEY=your_secret_key_here
 ```
@@ -70,12 +70,12 @@ SECRET_KEY=your_secret_key_here
 
 Create a PostgreSQL database:
 ```bash
-createdb covercraft
+createdb craftcover
 ```
 
 Or using psql:
 ```sql
-CREATE DATABASE covercraft;
+CREATE DATABASE craftcover;
 ```
 
 ### 4. Frontend Setup
@@ -118,7 +118,7 @@ The frontend will run on `http://localhost:3000`
 ## 📁 Project Structure
 
 ```
-CoverCraft/
+CraftCover/
 ├── backend/
 │   ├── main.py           # FastAPI application
 │   ├── auth.py           # Authentication utilities
