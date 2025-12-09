@@ -443,6 +443,10 @@ def generate_cover_letter(
 
     system_prompt = f"""
         Write a cover letter for the job that will be given below. {style_instruction} Do not use em dashes. Use the flat apostrophe unicode, not the stylized one. Start directly with "Dear [Hiring Manager]" or "Dear Hiring Team" or "Dear ___" - do not include name, contact information, or date as these are added programmatically. Begin with the greeting and go straight into the body of the letter.
+        
+        IMPORTANT: Do not copy or regurgitate text directly from the resume. Use the resume as a reference for qualifications and experience, but always rephrase and present the information in a fresh, original way. Vary your sentence structure, word choice, and phrasing. The cover letter should complement the resume, not repeat it verbatim. Show skills and experiences through different descriptions and perspectives.
+
+        The cover letter shouldn't feel like a repeat of the resume!
     """
 
     if not client:
