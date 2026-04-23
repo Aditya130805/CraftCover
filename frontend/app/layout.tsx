@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
-import { createBaseMetadata } from "./metadata";
+import { createBaseMetadata, getSiteUrl } from "./metadata";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -24,9 +24,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const ogImageAbsoluteUrl = new URL("/social/og.jpg", getSiteUrl()).toString();
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta name="author" content="Aditya Agarwal" />
+        <meta name="image" property="og:image" content={ogImageAbsoluteUrl} />
+
         <script
           dangerouslySetInnerHTML={{
             __html: `

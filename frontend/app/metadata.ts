@@ -33,6 +33,7 @@ export function createBaseMetadata(): Metadata {
     metadataBase,
     applicationName: SITE_NAME,
     manifest: "/manifest.webmanifest",
+    authors: [{ name: "Aditya Agarwal" }],
     title: {
       default: SITE_NAME,
       template: `%s · ${SITE_NAME}`,
@@ -53,9 +54,11 @@ export function createBaseMetadata(): Metadata {
       url: "/",
       images: [
         {
-          url: "/social/og.png",
-          width: 1024,
-          height: 640,
+          url: "/social/og.jpg",
+          type: "image/jpeg",
+          secureUrl: "/social/og.jpg",
+          width: 1200,
+          height: 630,
           alt: `${SITE_NAME} preview`,
         },
       ],
