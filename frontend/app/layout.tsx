@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
+import { createBaseMetadata } from "./metadata";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -11,8 +12,11 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "CraftCover",
-  description: "Generate tailored, professional cover letters with AI in seconds",
+  ...createBaseMetadata(),
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0B0F14",
 };
 
 export default function RootLayout({

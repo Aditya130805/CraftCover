@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+
+function ensureAbsoluteUrl(url: string): URL {
+  if (!url) {
+    // Default to your deployed URL in prod so scrapers (LinkedIn) get absolute OG URLs.
+    if (process.env.NODE_ENV === "production") {
+      return new URL("https://craftcover.vercel.app");
+    }
+    return new URL("http://localhost:3000");
+  }
+  if (url.startsWith("http://") || url.startsWith("https://")) return new URL(url);
+  // Common on Vercel: VERCEL_URL="my-app.vercel.app"
+  return new URL(`https://${url}`);
+}
+
+export function getSiteUrl(): URL {
+  const explicit =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.SITE_URL ||
+    process.env.VERCEL_URL ||
+    "";
+  return ensureAbsoluteUrl(explicit);
+}
+
+export const SITE_NAME = "CraftCover";
+export const SITE_DESCRIPTION =
+  "Generate tailored, professional cover letters with AI in seconds";
+
+export function createBaseMetadata(): Metadata {
+  const metadataBase = getSiteUrl();
+
+  return {
+    metadataBase,
+    applicationName: SITE_NAME,
+    manifest: "/manifest.webmanifest",
+    title: {
+      default: SITE_NAME,
+      template: `%s · ${SITE_NAME}`,
+    },
+    description: SITE_DESCRIPTION,
+    alternates: {
+      canonical: "/",
+    },
+    icons: {
+      icon: [{ url: "/icon", type: "image/png" }],
+      apple: [{ url: "/apple-icon", type: "image/png" }],
+    },
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      title: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      url: "/",
+      images: [
+        {
+          url: "/social/og.png",
+          width: 1024,
+          height: 640,
+          alt: `${SITE_NAME} preview`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      images: ["/social/twitter.png"],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+    category: "technology",
+  };
+}
+
