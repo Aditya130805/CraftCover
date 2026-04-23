@@ -14,12 +14,20 @@ function ensureAbsoluteUrl(url: string): URL {
 }
 
 export function getSiteUrl(): URL {
-  const explicit =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    process.env.SITE_URL ||
-    process.env.VERCEL_URL ||
-    "";
-  return ensureAbsoluteUrl(explicit);
+  // Prefer explicit canonical URL if set.
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "";
+  if (explicit) return ensureAbsoluteUrl(explicit);
+
+  // On Vercel, VERCEL_URL can be a preview deployment hostname. For LinkedIn previews
+  // we want the canonical production domain when building production.
+  if (process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production") {
+    return new URL("https://craftcover.vercel.app");
+  }
+
+  // Fall back to preview URL when not production.
+  if (process.env.VERCEL_URL) return ensureAbsoluteUrl(process.env.VERCEL_URL);
+
+  return ensureAbsoluteUrl("");
 }
 
 export const SITE_NAME = "CraftCover";
