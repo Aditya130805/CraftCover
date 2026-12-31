@@ -293,7 +293,7 @@ export default function SignupPage() {
             <span className="italic" style={{ color: "var(--accent-primary)" }}>dream</span> job.
           </h2>
           <p className="text-base text-zinc-400 mb-10 leading-relaxed">
-            Join thousands who&apos;ve transformed their job applications.
+            Upload your resume once, then write a letter for each job.
           </p>
 
           {/* Features */}

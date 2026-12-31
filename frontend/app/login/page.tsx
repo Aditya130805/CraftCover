@@ -253,29 +253,6 @@ export default function LoginPage() {
           <p className="text-base text-zinc-400 mb-10 leading-relaxed">
             AI-powered cover letters that get you noticed.
           </p>
-
-          {/* Stats */}
-          <div className="inline-flex items-center gap-6 px-7 py-5 rounded-2xl border backdrop-blur-sm"
-            style={{ 
-              borderColor: "rgba(255, 255, 255, 0.1)",
-              background: "rgba(255, 255, 255, 0.05)"
-            }}
-          >
-            <div className="text-center">
-              <div className="text-2xl font-semibold text-white">10k+</div>
-              <div className="text-sm text-zinc-500">Users</div>
-            </div>
-            <div className="w-px h-10" style={{ background: "rgba(255, 255, 255, 0.1)" }} />
-            <div className="text-center">
-              <div className="text-2xl font-semibold text-white">100%</div>
-              <div className="text-sm text-zinc-500">Success</div>
-            </div>
-            <div className="w-px h-10" style={{ background: "rgba(255, 255, 255, 0.1)" }} />
-            <div className="text-center">
-              <div className="text-2xl font-semibold text-white">30s</div>
-              <div className="text-sm text-zinc-500">Avg time</div>
-            </div>
-          </div>
         </motion.div>
       </div>
     </div>
